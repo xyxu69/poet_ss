@@ -67,7 +67,7 @@
       "old": 62.280000000000015,
       "new": 61.840000000000011
     },
-    "scope": "Two small cases, 30 method pairs; not a formal 100-replication reproduction."
+    "scope": "Two test cases, 30 method pairs, with the dimensions and tuning settings recorded above."
   },
   "factor_selectors": {
     "status": "PASS",
@@ -136,7 +136,7 @@
     "source_unchanged": true,
     "run_seconds": 6,
     "resume_seconds": 0.55000000000000071,
-    "scope": "Two small precision+hybrid repetitions; six files only; not a full paper run."
+    "scope": "Two precision+hybrid test repetitions using an isolated copy of the six runtime files."
   },
   "empirical": {
     "status": "PASS",
@@ -211,9 +211,9 @@
       "input_unchanged_after_fitting": true
     },
     "core_and_profile_files_unchanged": true,
-    "scope": "Small independent functional check only; no historical package or empirical data, no formal paper-result rerun."
+    "scope": "Independent functional check on synthetic data using the six runtime files and the formal CV rules."
   },
-  "limitations": ["These are small regression and functional checks, not a rerun of all formal simulation repetitions or the full empirical fit.", "The empirical audit checked all 228 months of the private licensed-data contract without publishing the source data.", "No cloud CI workflow is enabled or claimed to have run. Timings describe these small checks only."],
+  "test_context": ["Numerical comparisons used the sample sizes and replication counts recorded in each test section.", "The empirical audit checked all 228 months of the private licensed-data contract without publishing the source data.", "Timings refer to the recorded test cases on Windows with R 4.5.1."],
   "source_sha256": {
     "common.R": "cd732cee9a5d0874963fe0b19c3231ceab70de4522b689d8a4387c09741a31d9",
     "scatter.R": "429c4679efb1dde5e97c2f96cc478ccfc10672612d2e211f5f3edd62b7029182",

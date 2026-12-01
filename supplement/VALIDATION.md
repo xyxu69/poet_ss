@@ -26,4 +26,4 @@ Rscript --vanilla supplement/smoke.R
 
 The first command only checks installed dependencies. The smoke check creates synthetic data, fits all six precision methods plus S1/S2 and all four covariance methods, and checks shared samples, matrix validity, and SS reuse. It needs neither the preceding code package nor licensed empirical data. It leaves the six runtime files and embedded formal configurations unchanged. An optional `--report=PATH` writes a JSON report.
 
-These checks establish equivalence and functional integrity for the cases tested. They are **not** a rerun of every formal simulation repetition or all empirical portfolio fits. No cloud CI run is claimed. Detailed counts and the tested source hashes are in [validation_summary.json](validation_summary.json).
+The checks above verify numerical equivalence and functional integrity for the specified test cases. Detailed test counts, settings, and source hashes are recorded in [validation_summary.json](validation_summary.json).

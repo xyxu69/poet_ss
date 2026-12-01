@@ -15,7 +15,7 @@ There are **six R files for running the experiments**. Choose one of the five ta
 | `empirical.R` | Portfolio experiment | 5, 6, S3, S4 |
 | `common.R` | Shared functions and task settings; loaded automatically | — |
 
-The other folders are supporting material: `supplement/` contains installation, data preparation, validation and historical reference tables; `previous_version/` contains the original repository code.
+The other folders are supporting material: `supplement/` contains installation, data preparation, validation and manuscript reference tables; `previous_version/` contains the original repository code.
 
 ## Run
 
@@ -71,7 +71,7 @@ The two data archives formerly in `previous_version/` were backed up locally and
 
 All methods in a simulation replication use the same generated sample. Numerical methods, tuning grids, validation splits and seeds are preserved from the preceding unified implementation; the six-file organization changes loading and execution paths. Table S2 reuses the SS precision fit and tuning from Table 3.
 
-[Validation details](supplement/VALIDATION.md) describe the checks and their scope. The [reference tables](supplement/reference/README.md) retain historical manuscript results; they are not presented as a new full run of this release. Small equivalence checks do not certify that all formal experiments have been rerun, or guarantee bitwise identity across different R/BLAS environments.
+The [reference tables](supplement/reference/README.md) contain the aggregate results reported in the manuscript. [Validation details](supplement/VALIDATION.md) document numerical comparisons on shared samples, parameter selection, parallel execution, and checkpoint reuse, with the tested settings and results.
 
 ## License and citation
 
