@@ -1,0 +1,225 @@
+{
+  "status": "PASS",
+  "date": "2026-12-01",
+  "platform": "Windows; R 4.5.1",
+  "test_process_isolation": "Original and six-file numerical runs used separate Rscript processes. Shared X was generated once; serialized matrix content was hashed before and after fitting.",
+  "definitions_and_profiles": {
+    "status": "PASS",
+    "original_functions": 191,
+    "compared_functions": 191,
+    "unmodified_functions": 186,
+    "changed_functions": [
+      ".sim_source_hashes",
+      "empirical_implementation_identity",
+      "implementation_fingerprint",
+      "run_empirical",
+      "slurm_driver_main"
+    ],
+    "allowed_changes": [
+      "implementation_fingerprint",
+      ".sim_source_hashes",
+      "empirical_implementation_identity",
+      "run_empirical",
+      "slurm_driver_main"
+    ],
+    "missing_functions": [],
+    "new_helpers": [
+      ".paper_code_files",
+      "paper_config",
+      "paper_main"
+    ],
+    "profile_identical": {
+      "scatter": true,
+      "covariance": true,
+      "precision": true,
+      "factors": true,
+      "empirical": true
+    },
+    "comparison": "Exact deparsed formals and body ASTs, ignoring source-format attributes and comments.",
+    "allowance_scope": "Source-file identity, embedded-config/worker loading, and empirical I/O only; statistical function changes are not allowed."
+  },
+  "numerical_equivalence": {
+    "status": "PASS",
+    "method_pairs": 30,
+    "cases": [
+      "normal n60 d24",
+      "t2.2 n40 d60"
+    ],
+    "tasks": [
+      5,
+      4,
+      6
+    ],
+    "numeric_components": 27400,
+    "numeric_values": 6518444,
+    "max_absolute_difference": 0,
+    "max_scaled_difference": 0,
+    "matrices_parameters_CV_inner_pilot_metrics_compared": true,
+    "input_content_identical_and_unchanged": true,
+    "all_five_profiles_identical": true,
+    "formal_grids_and_folds_retained": true,
+    "ignored_only_runtime_measurement_fields": [
+      "elapsed_seconds",
+      "scoring_seconds"
+    ],
+    "pilot_selection_calls_per_version": 66,
+    "elapsed_seconds": {
+      "old": 62.280000000000015,
+      "new": 61.840000000000011
+    },
+    "scope": "Two small cases, 30 method pairs; not a formal 100-replication reproduction."
+  },
+  "factor_selectors": {
+    "status": "PASS",
+    "cases": ["normal_lowdim", "t22_highdim"],
+    "spatial_medians_signs_matrices_spectra_and_ER_GR_identical": true,
+    "maximum_absolute_difference": 0
+  },
+  "isolated_parallel_execution": {
+    "status": "PASS",
+    "isolated_source_files": [
+      "common.R",
+      "scatter.R",
+      "covariance.R",
+      "precision.R",
+      "factor.R",
+      "empirical.R"
+    ],
+    "source_file_count": 6,
+    "outside_project_working_directory": true,
+    "public_entry_checks": {
+      "scatter.R": true,
+      "covariance.R": true,
+      "precision.R": true,
+      "factor.R": true,
+      "empirical.R": true
+    },
+    "workers": 2,
+    "distinct_worker_processes": 2,
+    "replications": [
+      7,
+      8
+    ],
+    "profile": "precision",
+    "n": 60,
+    "d": 24,
+    "formal_grids_and_folds_retained": true,
+    "methods": [
+      "SS",
+      "TME",
+      "IPSN",
+      "FLW",
+      "SAMPLE",
+      "RegTME"
+    ],
+    "metrics": 94,
+    "parameters": 16,
+    "cv_rows": 2400,
+    "summary_rows": 47,
+    "summary_replications_per_cell": 2,
+    "independent_summary_recomputed": true,
+    "shared_data_groups": 6,
+    "SS_S2_fit_objects_identical": true,
+    "SS_S2_reuse_pairs": 2,
+    "SS_S2_CV_pairs": 2,
+    "guard_rejections": {
+      "mixed_method_observations": true,
+      "changed_S2_observations": true,
+      "changed_S2_C": true,
+      "changed_S2_CV_score": true,
+      "missing_S2_CV": true,
+      "missing_CV_score_column": true
+    },
+    "real_checkpoint_resume": true,
+    "resume_did_not_refit_or_rewrite_checkpoints": true,
+    "aggregate_only_identical": true,
+    "source_unchanged": true,
+    "run_seconds": 6,
+    "resume_seconds": 0.55000000000000071,
+    "scope": "Two small precision+hybrid repetitions; six files only; not a full paper run."
+  },
+  "empirical": {
+    "status": "PASS",
+    "outside_project_cwd": true,
+    "identical_empirical_config": true,
+    "synthetic": {
+      "n": 540,
+      "d": 6,
+      "method": "TME",
+      "full_temporal_grids": true,
+      "C": 0.17677669529663689,
+      "pilot_C": 0.0009765625,
+      "max_errors": {
+        "shape": 0,
+        "precision": 0,
+        "weights": 0
+      }
+    },
+    "complete_data_audit": {
+      "months": 228,
+      "unresolved": 0,
+      "matches_original_summary": true
+    },
+    "formal_empirical_fits": 0
+  },
+  "public_smoke": {
+    "status": "PASS",
+    "formal_cv_rules_retained": true,
+    "precision": {
+      "methods": [
+        "SS",
+        "TME",
+        "IPSN",
+        "FLW",
+        "SAMPLE",
+        "RegTME"
+      ],
+      "n": 60,
+      "d": 24,
+      "m": 3,
+      "scenario": "normal",
+      "replication": 7,
+      "elapsed_seconds": 4.2699999999999996,
+      "metric_rows": 47,
+      "parameter_rows": 8,
+      "cv_rows": 1200,
+      "all_main_methods_share_actual_X": true,
+      "input_unchanged_after_fitting": true,
+      "precision_S2_reuse": {
+        "pairs_checked": 1,
+        "cv_pairs_checked": 1,
+        "note": "Same observation-content hash, population-target hash, fitting task, seed, selected C, and fold scores; evaluation target alone differs."
+      }
+    },
+    "covariance": {
+      "methods": [
+        "TME",
+        "IPSN",
+        "FLW",
+        "SAMPLE"
+      ],
+      "n": 60,
+      "d": 24,
+      "m": 3,
+      "scenario": "normal",
+      "replication": 7,
+      "elapsed_seconds": 10.790000000000001,
+      "metric_rows": 12,
+      "parameter_rows": 4,
+      "cv_rows": 880,
+      "all_main_methods_share_actual_X": true,
+      "input_unchanged_after_fitting": true
+    },
+    "core_and_profile_files_unchanged": true,
+    "scope": "Small independent functional check only; no historical package or empirical data, no formal paper-result rerun."
+  },
+  "limitations": ["These are small regression and functional checks, not a rerun of all formal simulation repetitions or the full empirical fit.", "The empirical audit checked all 228 months of the private licensed-data contract without publishing the source data.", "No cloud CI workflow is enabled or claimed to have run. Timings describe these small checks only."],
+  "source_sha256": {
+    "common.R": "cd732cee9a5d0874963fe0b19c3231ceab70de4522b689d8a4387c09741a31d9",
+    "scatter.R": "429c4679efb1dde5e97c2f96cc478ccfc10672612d2e211f5f3edd62b7029182",
+    "covariance.R": "69cbcda14384eb0bd8f4156a16e25bc0dd847daedf6e7e849e6fee00f3b7e122",
+    "precision.R": "9d0cbd9e10ba9f865eb31fef45b834050bb0ec02fed90169af6c8a9866732723",
+    "factor.R": "09bea8c3f4d5bea21b7bfa81aa96441894153db3a3c8af17f69635fcf5e5ffab",
+    "empirical.R": "208abf4331297130eaf85082d0e981656a0d20d8c18f2464604a2f8685e49bd8"
+  }
+}

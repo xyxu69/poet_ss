@@ -1,6 +1,7 @@
 # Computed results and private, licensed source observations
 /outputs/
 /private/
+/previous_data/
 /data/empirical/
 /data/raw/
 /data/source/
