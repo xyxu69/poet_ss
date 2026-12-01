@@ -2,20 +2,18 @@
 
 R code for the paper by **Xinyue Xu, Huifang Ma, Hongfei Wang, and Long Feng**.
 
-## Start here / 从这里开始
+## Start here
 
 There are **six R files for running the experiments**. Choose one of the five task scripts; it automatically loads `common.R`. Keep these six files together. Simulation runs need only these files and the required R packages. The empirical experiment additionally needs the licensed data described below.
 
-运行哪项实验，就使用对应的脚本；它会自动加载 `common.R`。六个 R 文件放在同一文件夹即可，模拟不依赖补充材料或旧版本。实证另外需要数据。
-
 | Script | Experiment | Paper tables |
 | --- | --- | --- |
-| `scatter.R` | Scatter matrix estimation / 散布矩阵 | 1 |
-| `covariance.R` | Covariance matrix estimation / 协方差矩阵 | 2 |
-| `precision.R` | Precision matrices and supplementary SS targets / 精度矩阵及附录 | 3, S1, S2 |
-| `factor.R` | Factor-number selection / 因子个数 | 4 |
-| `empirical.R` | Portfolio experiment / 实际数据 | 5, 6, S3, S4 |
-| `common.R` | Shared functions and task settings; loaded automatically / 自动调用的公共函数和参数 | — |
+| `scatter.R` | Scatter matrix estimation | 1 |
+| `covariance.R` | Covariance matrix estimation | 2 |
+| `precision.R` | Precision matrices and supplementary SS targets | 3, S1, S2 |
+| `factor.R` | Factor-number selection | 4 |
+| `empirical.R` | Portfolio experiment | 5, 6, S3, S4 |
+| `common.R` | Shared functions and task settings; loaded automatically | — |
 
 The other folders are supporting material: `supplement/` contains installation, data preparation, validation and historical reference tables; `previous_version/` contains the original repository code.
 
@@ -46,7 +44,7 @@ source("common.R", encoding = "UTF-8")
 paper_main("scatter", c("--run", "--workers=4"))
 ```
 
-Replace `scatter` with `covariance`, `precision`, `factors`, or `empirical` for the other experiments. 在 RStudio 中也可按上面的两行运行，不需要逐个加载其他文件。
+Replace `scatter` with `covariance`, `precision`, `factors`, or `empirical` for the other experiments.
 
 `--check` does not fit models. `--run` starts the formal experiment: 100 replications per scenario for matrix experiments, and 1,000 per scenario and dimension for factor-number selection. Choose `--workers` for your CPU and memory allocation; each worker uses one BLAS thread. Running a task without arguments prints its help.
 
@@ -58,7 +56,7 @@ Rscript --vanilla precision.R --run --scenarios=normal --rep-ids=1 --workers=1 -
 
 Repeat the same command to resume that request. Results go to `outputs/<task>/` by default; complete simulation summaries are under `results/combined`. Source, configuration and sample identities are checked before reuse and aggregation. Use a new output directory when changing code or settings, including when moving from the preceding modular release to this six-file release.
 
-## Empirical data / 实证数据
+## Empirical data
 
 ```sh
 Rscript --vanilla empirical.R --run --mode=audit-data --out=outputs/data_audit
@@ -66,8 +64,6 @@ Rscript --vanilla empirical.R --run --mode=portfolio --out=outputs/empirical
 ```
 
 The local complete package contains the reviewed data in `data/empirical/`. The public GitHub release supplies the [data preparation code and instructions](supplement/data_preparation/README.md), including the export-query generator and the original construction rules. It does not add the new licensed WRDS/CRSP/Compustat observations. Obtain the appropriate data access before rebuilding the inputs; the code license does not grant data rights.
-
-本地完整包已配好实证数据；GitHub 提供数据整理代码和获取说明，不新增公开发布这份商业数据库数据。
 
 The two data archives formerly in `previous_version/` were backed up locally and removed from the current file tree. Git history is preserved, so earlier commits can still contain those historical files.
 
