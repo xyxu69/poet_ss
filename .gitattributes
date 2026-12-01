@@ -1,0 +1,3 @@
+# Preserve the exact release bytes for FILE_MANIFEST.csv on every platform.
+# R, JSON, Markdown and CSV remain ordinary readable/diffable files.
+* -text

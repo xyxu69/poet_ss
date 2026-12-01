@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite this software and the accompanying paper when using this code."
+type: software
+title: 'Replication code for "High-Dimensional Matrix Estimation through Elliptical Factor Models"'
+authors:
+  - family-names: Xu
+    given-names: Xinyue
+  - family-names: Ma
+    given-names: Huifang
+  - family-names: Wang
+    given-names: Hongfei
+  - family-names: Feng
+    given-names: Long
+license: MIT
+abstract: >-
+  Unified R implementation of the simulation and empirical procedures for
+  High-Dimensional Matrix Estimation through Elliptical Factor Models.
+  Historical manuscript aggregate tables are provided as reference results.
+  Empirical reconstruction requires appropriately licensed financial data.
+repository-code: "https://github.com/xyxu69/poet_ss"

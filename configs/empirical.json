@@ -1,0 +1,23 @@
+{
+  "cv": {
+    "local_refine_points": 0
+  },
+  "covariance": {
+    "selection": "joint"
+  },
+  "flw": {
+    "precision_delta_multiplier": null
+  },
+  "portfolio": {
+    "source_contract": "wrds_documented_daily_v2",
+    "contract_dir": "data/empirical/contract_documented",
+    "reference_results": "reference/empirical/combined",
+    "return_type": "excess",
+    "missing_policy": "error",
+    "weight_policy": "constant",
+    "train_months": 120,
+    "start": "2005-01-01",
+    "end": "2023-12-31",
+    "factor_settings": ["GR", "1", "2", "3"]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "formal_cv_rules_retained": true,
+  "core_and_profile_files_unchanged": true,
+  "scope": "Small independent functional check only; no historical package or empirical data, no formal paper-result rerun.",
+  "precision": {
+    "methods": [
+      "SS",
+      "TME",
+      "IPSN",
+      "FLW",
+      "SAMPLE",
+      "RegTME"
+    ],
+    "n": 60,
+    "d": 24,
+    "m": 3,
+    "scenario": "normal",
+    "replication": 7,
+    "elapsed_seconds": 4.37,
+    "metric_rows": 47,
+    "parameter_rows": 8,
+    "cv_rows": 1200,
+    "all_main_methods_share_actual_X": true,
+    "input_unchanged_after_fitting": true,
+    "precision_S2_reuse": {
+      "pairs_checked": 1,
+      "cv_pairs_checked": 1,
+      "note": "Same observation-content hash, population-target hash, fitting task, seed, selected C, and fold scores; evaluation target alone differs."
+    },
+    "shared_data_groups": 3
+  },
+  "covariance": {
+    "methods": [
+      "TME",
+      "IPSN",
+      "FLW",
+      "SAMPLE"
+    ],
+    "n": 60,
+    "d": 24,
+    "m": 3,
+    "scenario": "normal",
+    "replication": 7,
+    "elapsed_seconds": 10.870000000000001,
+    "metric_rows": 12,
+    "parameter_rows": 4,
+    "cv_rows": 880,
+    "all_main_methods_share_actual_X": true,
+    "input_unchanged_after_fitting": true,
+    "precision_S2_reuse": null,
+    "shared_data_groups": 1
+  },
+  "recorded_platform": {
+    "R": "4.5.1",
+    "OS": "Windows"
+  },
+  "exit_code": 0,
+  "github_cloud_run_executed": false
+}
