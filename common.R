@@ -186,7 +186,6 @@ factor_number <- function(S, n, selector = "GR", max_factors = 10L, eigenvalues 
   else if (selector == "GR") {
     # Ahn--Horenstein: log(V_{j-1}/V_j)/log(V_j/V_{j+1}).
     # In log1p form the denominators are V_j and V_{j+1}, respectively.
-    # The manuscript's displayed V_{j-1}, V_j denominators are shifted.
     V <- vapply(0:(M+1L), function(j) sum(ev[(j+1L):r]), numeric(1))
     scores <- log1p(ev[seq_len(M)] / pmax(V[2:(M+1L)], .Machine$double.eps)) /
       pmax(log1p(ev[2:(M+1L)] / pmax(V[3:(M+2L)], .Machine$double.eps)), .Machine$double.eps)
