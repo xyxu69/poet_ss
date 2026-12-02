@@ -33,6 +33,7 @@ check_task <- function(task, methods, experiments, expected_metrics, expected_pa
     cfg$flw$precision_delta_multiplier == 1)
   if (task == "covariance") stopifnot(cfg$cv$local_refine_points == 2L,
     cfg$covariance$tme_pilot_objective == "covariance_frobenius",
+    cfg$covariance$shape_seed_rule == "common_covariance_outer_folds",
     cfg$covariance$radial_family == "absolute_h10")
   # Only sample dimensions change; task profile files remain untouched.
   cfg$simulation$n <- 60L
@@ -45,8 +46,17 @@ check_task <- function(task, methods, experiments, expected_metrics, expected_pa
     hash <- digest::digest(X, algo = "sha256")
     answer <- original_fit(X, method, task, m, cfg, seed, time_order, ...)
     stopifnot(identical(hash, digest::digest(X, algo = "sha256")))
+    outer_hash <- NA_character_
+    if (task == "covariance") {
+      supplied <- list(...)$splits
+      actual <- if (!is.null(answer$cv$shape)) answer$cv$shape$splits else answer$cv$splits
+      stopifnot(!is.null(supplied), identical(actual, supplied))
+      if (!is.null(answer$cv$shape)) stopifnot(identical(answer$cv$scale$splits, supplied),
+        answer$cv$shape_seed == seed, answer$cv$scale_seed == seed)
+      outer_hash <- digest::digest(actual, algo = "sha256")
+    }
     calls[[length(calls) + 1L]] <<- data.frame(task = task, method = method, input_sha256 = hash,
-      C = answer$C, stringsAsFactors = FALSE)
+      outer_cv_hash = outer_hash, C = answer$C, stringsAsFactors = FALSE)
     matrix <- if (task == "precision") answer$precision else if (task == "covariance") answer$covariance else NULL
     if (!is.null(matrix)) stopifnot(is.matrix(matrix), all(is.finite(matrix)),
       max(abs(matrix - t(matrix))) < 1e-8 * max(1, max(abs(matrix))),
@@ -70,6 +80,10 @@ check_task <- function(task, methods, experiments, expected_metrics, expected_pa
   stopifnot(identical(manifest$status, "complete"), nrow(metrics) == expected_metrics,
     nrow(selected) == expected_parameters, all(is.finite(metrics$value)))
   identities <- .slurm_validate_shared_data(selected)
+  if (task == "covariance") stopifnot(length(unique(main_calls$outer_cv_hash)) == 1L,
+    !anyNA(main_calls$outer_cv_hash), !anyNA(selected$outer_cv_hash),
+    length(unique(selected$outer_cv_hash)) == 1L,
+    identical(unique(selected$outer_cv_hash), unique(main_calls$outer_cv_hash)))
   reuse <- if (task == "precision") .slurm_validate_ss_reuse(selected, cv) else NULL
   if (task == "precision") {
     stopifnot(sum(main_calls$method == "SS") == 1L, reuse$pairs_checked == 1L,
@@ -85,6 +99,8 @@ check_task <- function(task, methods, experiments, expected_metrics, expected_pa
     elapsed_seconds = elapsed, metric_rows = nrow(metrics), parameter_rows = nrow(selected),
     cv_rows = nrow(cv), all_main_methods_share_actual_X = TRUE,
     main_input_sha256 = unique(main_calls$input_sha256), input_unchanged_after_fitting = TRUE,
+    common_actual_outer_partitions = if (task == "covariance") TRUE else NULL,
+    common_outer_cv_sha256 = if (task == "covariance") unique(main_calls$outer_cv_hash) else NULL,
     precision_S2_reuse = reuse, shared_data_groups = nrow(identities),
     selected_parameters = selected[c("task", "method", "selected_C", "selected_radial_multiplier")])
 }

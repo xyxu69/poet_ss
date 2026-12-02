@@ -2027,6 +2027,26 @@ cv_splits <- function(n, folds = 5L, repeats = 2L, seed = 1L,
   ans
 }
 
+.cv_validate_supplied_splits <- function(splits, n, time_order = FALSE) {
+  if (!is.list(splits) || !length(splits)) stop("Supplied CV splits must be a nonempty list")
+  valid_ids <- function(ids, minimum) is.numeric(ids) && length(ids) >= minimum &&
+    all(is.finite(ids)) && all(ids == as.integer(ids)) &&
+    all(ids >= 1L & ids <= n) && !anyDuplicated(ids)
+  for (i in seq_along(splits)) {
+    sp <- splits[[i]]
+    if (!is.list(sp) || !valid_ids(sp$train, 4L) || !valid_ids(sp$validation, 2L) ||
+        length(intersect(sp$train, sp$validation)))
+      stop("Invalid or overlapping supplied CV indices in split ", i)
+    if (time_order && max(sp$train) >= min(sp$validation))
+      stop("Supplied forward CV split uses observations after validation begins")
+    for (field in c("repeat_id", "fold"))
+      if (length(sp[[field]]) != 1L || !is.numeric(sp[[field]]) ||
+          !is.finite(sp[[field]]) || sp[[field]] < 1L || sp[[field]] != as.integer(sp[[field]]))
+        stop("Supplied CV split lacks a positive integer ", field)
+  }
+  splits
+}
+
 .cv_local_refinement_enabled <- function(cfg, task, internal_pilot) {
   # Old explicit configs remain valid. Default configs enable this only for
   # outer scatter/covariance; TME's nested pilot and other tasks are unchanged.
@@ -2131,15 +2151,18 @@ validation_score <- function(fit, X_validation, task, .prepared = NULL) {
 }
 
 tune_flw_from_data <- function(X, task, m, cfg, seed,
-                               time_order = FALSE, internal_pilot = FALSE) {
+                               time_order = FALSE, internal_pilot = FALSE,
+                               splits = NULL) {
   # Joint held-out selection of statistical threshold C and smoothing level.
   # Only a training fold enters its robust moments, factor space or PSD fit.
   X <- assert_matrix(X)
   local_enabled <- .cv_local_refinement_enabled(cfg, task, internal_pilot)
   local_started <- FALSE
   cfg$.time_order <- time_order
-  splits <- cv_splits(nrow(X), cfg$cv$folds, cfg$cv$repeats, seed,
-                     time_order, cfg$cv$portfolio_gap)
+  splits <- if (is.null(splits))
+    cv_splits(nrow(X), cfg$cv$folds, cfg$cv$repeats, seed,
+              time_order, cfg$cv$portfolio_gap) else
+    .cv_validate_supplied_splits(splits, nrow(X), time_order)
   mu_grid <- cfg$flw$mu_multipliers
   if (is.null(mu_grid)) mu_grid <- c(.5, 2, 8)
   mu_grid <- sort(unique(as.numeric(mu_grid)))
@@ -2354,7 +2377,7 @@ tune_flw_from_data <- function(X, task, m, cfg, seed,
 
 tune_from_data <- function(X, method, task, m, cfg, seed,
                            time_order = FALSE, internal_pilot = FALSE,
-                           retain_radial = FALSE) {
+                           retain_radial = FALSE, splits = NULL) {
   X <- assert_matrix(X)
   if (retain_radial && (task != "scatter" || !method %in% c("TME", "IPSN") || time_order))
     stop("Radial reuse is only available for iid TME/IPSN scatter CV")
@@ -2366,12 +2389,15 @@ tune_from_data <- function(X, method, task, m, cfg, seed,
   if (method == "FLW" && identical(flw_algorithm, "zhao_apg") &&
       identical(flw_mu_selection_mode(cfg), "joint_cv") &&
       is.null(cfg$.flw_mu_multiplier))
-    return(tune_flw_from_data(X, task, m, cfg, seed, time_order, internal_pilot))
+    return(tune_flw_from_data(X, task, m, cfg, seed, time_order, internal_pilot,
+                              splits = splits))
   flw_paper <- method == "FLW" && identical(flw_algorithm, "zhao_apg")
   if (flw_paper) cfg$.flw_psd_initial <- NULL
   cfg$.time_order <- time_order
-  splits <- cv_splits(nrow(X), cfg$cv$folds, cfg$cv$repeats, seed,
-                     time_order, cfg$cv$portfolio_gap)
+  splits <- if (is.null(splits))
+    cv_splits(nrow(X), cfg$cv$folds, cfg$cv$repeats, seed,
+              time_order, cfg$cv$portfolio_gap) else
+    .cv_validate_supplied_splits(splits, nrow(X), time_order)
   # Each fold's full pilot is fitted once and reused only across its candidate
   # penalties. No held-out observations enter a nuisance estimate.
   pilots <- lapply(seq_along(splits), function(i) {
@@ -2600,13 +2626,14 @@ tune_from_data <- function(X, method, task, m, cfg, seed,
 
 fit_tuned <- function(X, method, task = "scatter", m = 3L,
                       cfg = default_config(), seed = 1L, time_order = FALSE,
-                      shape_seed = NULL) {
+                      shape_seed = NULL, splits = NULL) {
   if (task == "covariance" && .separate_covariance_enabled(cfg, method)) {
     if (time_order) stop("Separate scalar covariance CV is currently specified for iid simulations only")
     return(fit_separate_covariance(X, method, m, cfg,
-      if (is.null(shape_seed)) seed else shape_seed, covariance_seed = seed))
+      if (is.null(shape_seed)) seed else shape_seed, covariance_seed = seed,
+      splits = splits))
   }
-  tune_from_data(X, method, task, m, cfg, seed, time_order)
+  tune_from_data(X, method, task, m, cfg, seed, time_order, splits = splits)
 }
 
 
@@ -2881,7 +2908,7 @@ select_covariance_pilot <- function(X,m,cfg,seed,splits=NULL) {
 }
 
 fit_separate_covariance <- function(X, method, m, cfg, shape_seed,
-                                   covariance_seed = shape_seed) {
+                                   covariance_seed = shape_seed, splits = NULL) {
   X <- assert_matrix(X)
   if (!method %in% c("TME", "IPSN")) stop("Unsupported separate-covariance method")
   # Task-local dispatch: covariance-specific pilot selection must not change
@@ -2891,10 +2918,11 @@ fit_separate_covariance <- function(X, method, m, cfg, shape_seed,
     stop("Unknown TME covariance pilot objective")
   cfg$.tme_pilot_objective <- if (method == "TME") objective else NULL
   # Fit anew from the current sample; never import an archived/trial shape fit.
-  # The simulation caller supplies the paired main-scatter CV seed. The outer
-  # 15+2 angular selection uses the covariance-specific pilot rule when enabled.
+  # The simulation caller supplies the common covariance seed and the same
+  # outer row partitions used by every covariance method. The 15+2 angular
+  # selection retains its covariance-specific training-only pilot rule.
   shape_fit <- tune_from_data(X, method, "scatter", m, cfg, shape_seed,
-                              retain_radial = TRUE)
+                              retain_radial = TRUE, splits = splits)
   scale_cv <- tune_covariance_scale(X, method, m, cfg, shape_seed,
     splits = shape_fit$cv$splits, training_radial = shape_fit$.radial_reuse)
   pp <- full_radial_pilot_from_scatter(X, shape_fit, cfg, shape_seed)
@@ -3708,12 +3736,46 @@ population_hybrid_targets <- function(truth, rel_tol = 1e-8, subdivisions = 1500
   data.frame()
 }
 
+.sim_covariance_outer_context <- function(dataset, cfg, splits = NULL) {
+  z <- dataset$metadata
+  seed <- simulation_seed(.sim_get(cfg, c("simulation", "master_seed"), 20261123L),
+    "fit", "covariance", "covariance", z$n, z$d, z$replication, z$scenario)
+  if (is.null(splits))
+    splits <- cv_splits(nrow(dataset$X), cfg$cv$folds, cfg$cv$repeats, seed,
+      time_order = FALSE, gap = cfg$cv$portfolio_gap)
+  splits <- .cv_validate_supplied_splits(splits, nrow(dataset$X), time_order = FALSE)
+  if (length(splits) != min(as.integer(cfg$cv$folds), nrow(dataset$X)-2L) * as.integer(cfg$cv$repeats))
+    stop("Common covariance CV must contain every declared fold and repetition")
+  list(protocol = "common_covariance_outer_folds", seed = seed, splits = splits,
+    splits_sha256 = digest::digest(splits, algo = "sha256"),
+    input_matrix_sha256 = z$input_matrix_sha256)
+}
+
+.sim_validate_covariance_outer <- function(cv, context) {
+  splits <- if (!is.null(cv$shape)) cv$shape$splits else cv$splits
+  if (!identical(splits, context$splits) ||
+      !identical(digest::digest(splits, algo = "sha256"), context$splits_sha256))
+    stop("Covariance method changed the common outer CV partitions")
+  if (!is.null(cv$shape) &&
+      (!identical(cv$scale$splits, context$splits) ||
+       length(cv$shape_seed) != 1L || cv$shape_seed != context$seed ||
+       length(cv$scale_seed) != 1L || cv$scale_seed != context$seed ||
+       length(cv$covariance_seed) != 1L || cv$covariance_seed != context$seed))
+    stop("Covariance shape and scale must use the common outer partitions and seed")
+  invisible(TRUE)
+}
+
 .sim_fit <- function(dataset, method, task, cfg, out_dir, fingerprint,
                       experiment, fixed_C = NULL, time_order = FALSE,
-                      fitted_checkpoint = NULL) {
+                      fitted_checkpoint = NULL, outer_splits = NULL) {
   z <- dataset$metadata
   input_hash <- digest::digest(dataset$X, algo = "sha256")
   if (!identical(input_hash, z$input_matrix_sha256)) stop("A method received altered observations")
+  common_covariance <- is.null(fixed_C) && experiment == "covariance" && task == "covariance"
+  outer_context <- if (common_covariance)
+    .sim_covariance_outer_context(dataset, cfg, splits = outer_splits) else NULL
+  if (!common_covariance && !is.null(outer_splits))
+    stop("Explicit simulation outer splits belong to the data-driven covariance comparison")
   parameter_setting <- if (is.null(fixed_C)) "data_driven" else sprintf("C=%.12g", fixed_C)
   key <- paste(experiment, task, method, z$scenario, z$replication, parameter_setting,
                z$data_fingerprint, fingerprint, sep = "|")
@@ -3729,6 +3791,12 @@ population_hybrid_targets <- function(truth, rel_tol = 1e-8, subdivisions = 1500
       if (!identical(checkpoint$input_matrix_sha256, input_hash) ||
           !identical(checkpoint$sample_hash, z$sample_hash))
         stop("Completed fit belongs to different observations or population targets")
+      if (common_covariance) {
+        if (!identical(checkpoint$outer_cv_hash, outer_context$splits_sha256) ||
+            length(checkpoint$outer_cv_seed) != 1L || checkpoint$outer_cv_seed != outer_context$seed)
+          stop("Completed covariance fit belongs to a different outer CV protocol")
+        .sim_validate_covariance_outer(checkpoint$cv, outer_context)
+      }
       return(checkpoint)
     }
     if (!isTRUE(.sim_get(cfg, c("simulation", "retry_failed"), FALSE)))
@@ -3746,10 +3814,11 @@ population_hybrid_targets <- function(truth, rel_tol = 1e-8, subdivisions = 1500
   checkpoint <- tryCatch({
     args <- list(X = dataset$X, method = method, task = fitting_task, m = z$m,
                  cfg = cfg, seed = seed, time_order = time_order)
-    if (is.null(fixed_C) && experiment == "covariance" && fitting_task == "covariance" &&
-        .separate_covariance_enabled(cfg, method))
-      args$shape_seed <- simulation_seed(.sim_get(cfg, c("simulation", "master_seed"), 20261123L),
-        "fit", "scatter", "scatter", z$n, z$d, z$replication, z$scenario)
+    if (common_covariance) {
+      if (seed != outer_context$seed) stop("Covariance fitting seed differs from its common outer CV seed")
+      args$splits <- outer_context$splits
+      if (.separate_covariance_enabled(cfg, method)) args$shape_seed <- outer_context$seed
+    }
     if (!is.null(fitted_checkpoint)) {
       if (task != "hybrid_precision" || method != "SS" || !is.null(fixed_C) ||
           !identical(fitted_checkpoint$status, "complete") ||
@@ -3776,6 +3845,7 @@ population_hybrid_targets <- function(truth, rel_tol = 1e-8, subdivisions = 1500
     }
     if (!identical(digest::digest(dataset$X, algo = "sha256"), input_hash))
       stop("Estimator modified the shared observations")
+    if (common_covariance) .sim_validate_covariance_outer(fit$cv, outer_context)
     selected <- if (is.null(fixed_C)) fit$C else fixed_C
     rows <- evaluate_simulation_fit(fit, dataset$truth, task)
     rows <- .sim_metadata_columns(rows, experiment, task, z$scenario, method, dataset,
@@ -3785,6 +3855,8 @@ population_hybrid_targets <- function(truth, rel_tol = 1e-8, subdivisions = 1500
          checkpoint_file = path,
          seed = seed, data_file = z$data_file, data_fingerprint = z$data_fingerprint,
          sample_hash = z$sample_hash, input_matrix_sha256 = input_hash,
+         outer_cv_seed = if (common_covariance) outer_context$seed else NULL,
+         outer_cv_hash = if (common_covariance) outer_context$splits_sha256 else NULL,
          reused_fit_key = if (is.null(fitted_checkpoint)) NULL else fitted_checkpoint$key,
          selected_C = selected, metrics = rows,
          evaluation_contract = if (experiment == "fixed" && fitting_task == "covariance")
@@ -3959,6 +4031,21 @@ run_simulation_suite <- function(cfg, out_dir,
   factor_parts <- list()
   determinant_parts <- list()
   ss_precision_fits <- list()
+  covariance_outer_contexts <- new.env(parent = emptyenv())
+  covariance_outer_context <- function(dataset) {
+    z <- dataset$metadata
+    key <- paste(z$scenario, z$replication, z$n, z$d, z$input_matrix_sha256, sep = ":")
+    if (!exists(key, envir = covariance_outer_contexts, inherits = FALSE)) {
+      context <- .sim_covariance_outer_context(dataset, cfg)
+      assign(key, context, envir = covariance_outer_contexts)
+      # Save the single native row partition object shared by all four methods.
+      # This is a newly generated protocol artifact, separate from observations.
+      .sim_write_rds(context, file.path(out_dir, "data", "outer_cv", "covariance",
+        sprintf("n%d_d%d", z$n, z$d), sprintf("rep%04d_%s_%s.rds", z$replication,
+          .sim_safe(z$scenario), substr(context$splits_sha256, 1L, 12L))))
+    }
+    get(key, envir = covariance_outer_contexts, inherits = FALSE)
+  }
   add_fit <- function(checkpoint, experiment, task, method, dataset) {
     metric_parts[[length(metric_parts) + 1L]] <<- checkpoint$metrics
     z <- dataset$metadata
@@ -3977,6 +4064,8 @@ run_simulation_suite <- function(cfg, out_dir,
       radial_boundary = if (is.null(checkpoint$cv$radial_boundary)) NA else checkpoint$cv$radial_boundary,
       mu_boundary = if (is.null(checkpoint$cv$mu_boundary)) NA else checkpoint$cv$mu_boundary,
       elapsed_seconds = checkpoint$elapsed_seconds, seed = checkpoint$seed,
+      outer_cv_seed = if (is.null(checkpoint$outer_cv_seed)) NA_real_ else checkpoint$outer_cv_seed,
+      outer_cv_hash = if (is.null(checkpoint$outer_cv_hash)) NA_character_ else checkpoint$outer_cv_hash,
       data_fingerprint = z$data_fingerprint,
       sample_hash = z$sample_hash, input_matrix_sha256 = z$input_matrix_sha256,
       stringsAsFactors = FALSE)
@@ -4004,8 +4093,10 @@ run_simulation_suite <- function(cfg, out_dir,
       for (scenario in scenarios) for (rep_id in reps) {
         data <- .sim_data(cfg, out_dir, rep_id, scenario,
                            if (experiment == "precision") "precision" else "scatter", "main")
+        shared_outer <- if (experiment == "covariance") covariance_outer_context(data) else NULL
         for (method in methods) {
-          ans <- .sim_fit(data, method, experiment, cfg, out_dir, fingerprint, experiment)
+          ans <- .sim_fit(data, method, experiment, cfg, out_dir, fingerprint, experiment,
+            outer_splits = if (is.null(shared_outer)) NULL else shared_outer$splits)
           if (experiment == "precision" && method == "SS") {
             if (is.null(ans$fit)) stop("Save estimates to reuse the main SS precision fit for S2")
             ss_precision_fits[[paste(scenario, rep_id, sep = ":")]] <- ans$checkpoint_file
@@ -4039,8 +4130,10 @@ run_simulation_suite <- function(cfg, out_dir,
       shape_scenarios <- intersect(scenarios, .sim_get(cfg, c("simulation", "shape_scale_scenarios"), c("normal", "t2.2")))
       for (scenario in shape_scenarios) for (rep_id in reps) {
         data <- .sim_data(cfg, out_dir, rep_id, scenario, "scatter", "main")
+        shared_outer <- covariance_outer_context(data)
         for (method in intersect(c("TME", "IPSN"), .sim_get(cfg, c("methods"), c("TME", "IPSN")))) {
-          ans <- .sim_fit(data, method, "covariance", cfg, out_dir, fingerprint, "covariance")
+          ans <- .sim_fit(data, method, "covariance", cfg, out_dir, fingerprint, "covariance",
+            outer_splits = shared_outer$splits)
           rows <- .sim_metadata_columns(ans$shape_scale_metrics, "shape_scale", "covariance", scenario, method, data, ans$selected_C)
           metric_parts[[length(metric_parts) + 1L]] <- rows
         }
@@ -5863,7 +5956,7 @@ record_run_environment <- function(cfg, out_dir) {
 
 .paper_profile_json <- list(
   scatter = "{\n  \"version\": \"paper-unified-20261201\",\n  \"cv\": {\n    \"folds\": 5,\n    \"repeats\": 2,\n    \"C_grid\": [0.0625, 0.088388347648318447, 0.125, 0.17677669529663689, 0.25, 0.35355339059327379, 0.5, 0.70710678118654757, 1, 1.4142135623730951, 2, 2.8284271247461903, 4, 5.6568542494923806, 8],\n    \"max_expand\": 3,\n    \"local_refine_points\": 2,\n    \"pilot_folds\": 5,\n    \"pilot_repeats\": 1,\n    \"pilot_C_grid\": [0.0625, 0.1071554978566341, 0.18371681153444983, 0.3149802624737183, 0.54002986944615305, 0.92587471228729035, 1.5874010519681998, 2.7215800003487542, 4.666116158304467, 8],\n    \"score_aggregation\": \"mean\",\n    \"portfolio_gap\": 5\n  },\n  \"huber\": {\n    \"folds\": 5,\n    \"repeats\": 1,\n    \"multipliers\": [0.5, 1, 1.5],\n    \"epsilon\": 0.10000000000000001,\n    \"radial_multipliers\": [0.25, 0.5, 1, 2, 4]\n  },\n  \"numerics\": {\n    \"eig_floor\": 1e-08,\n    \"glasso_thr\": 9.9999999999999995e-08,\n    \"glasso_kkt_tol\": 5.0000000000000002e-05,\n    \"glasso_maxit\": 10000,\n    \"psd_tol\": 2.0000000000000002e-05,\n    \"psd_maxit\": 4000,\n    \"tyler_tol\": 9.9999999999999995e-08,\n    \"tyler_maxit\": 2000\n  },\n  \"flw\": {\n    \"moment_estimator\": \"catoni\",\n    \"catoni_variance_multiplier\": 3,\n    \"psd_algorithm\": \"zhao_apg\",\n    \"mu_selection\": \"paper_rate\",\n    \"mu_multipliers\": [0.5, 2, 8],\n    \"mu_default\": 2,\n    \"zhao_epsilon\": 0.001,\n    \"gap_fraction\": 0.10000000000000001,\n    \"zhao_maxit\": 4000,\n    \"backtracking\": true,\n    \"eta_factor\": 1,\n    \"check_every\": 1,\n    \"final_diagnostic\": false,\n    \"dual_strategy\": \"adaptive\",\n    \"warm_start\": true\n  },\n  \"simulation\": {\n    \"n\": 250,\n    \"d\": 500,\n    \"m\": 3,\n    \"reps\": 100,\n    \"factor_dims\": [200, 300, 400, 500],\n    \"factor_reps\": 1000,\n    \"factor_max\": 5,\n    \"master_seed\": 20261123,\n    \"save_data\": true,\n    \"fixed_C\": {\n      \"TME\": 0.80000000000000004,\n      \"IPSN\": 1,\n      \"FLW\": 1,\n      \"SAMPLE\": 1\n    },\n    \"penalty_C\": [0.0625, 0.125, 0.25, 0.5, 1, 2, 4],\n    \"save_latent\": false,\n    \"save_estimates\": true,\n    \"retry_failed\": true,\n    \"population_integration_tol\": 1e-08,\n    \"shape_scale_scenarios\": [\"normal\", \"t2.2\"],\n    \"penalty_reps\": 12,\n    \"det_diagnostic_reps\": 2\n  },\n  \"portfolio\": {\n    \"train_months\": 120,\n    \"start\": \"2005-01-01\",\n    \"end\": \"2023-12-31\",\n    \"max_factors\": 10,\n    \"factor_settings\": [\"GR\", \"1\", \"2\", \"3\"],\n    \"missing_policy\": \"error\",\n    \"weight_policy\": \"constant\",\n    \"return_type\": \"raw\",\n    \"hac_kernel\": \"Bartlett\",\n    \"hac_bandwidth\": null\n  },\n  \"regtme\": {\n    \"alpha_rule\": \"data_contraction\",\n    \"contraction\": 0.5,\n    \"alpha_margin\": 0.10000000000000001,\n    \"alpha\": 10\n  },\n  \"methods\": [\"TME\", \"IPSN\", \"FLW\", \"SAMPLE\", \"RegTME\"],\n  \"covariance\": {\n    \"selection\": \"joint\"\n  }\n}\n",
-  covariance = "{\n  \"version\": \"paper-unified-20261201\",\n  \"cv\": {\n    \"folds\": 5,\n    \"repeats\": 2,\n    \"C_grid\": [0.0625, 0.088388347648318447, 0.125, 0.17677669529663689, 0.25, 0.35355339059327379, 0.5, 0.70710678118654757, 1, 1.4142135623730951, 2, 2.8284271247461903, 4, 5.6568542494923806, 8],\n    \"max_expand\": 3,\n    \"local_refine_points\": 2,\n    \"pilot_folds\": 5,\n    \"pilot_repeats\": 1,\n    \"pilot_C_grid\": [0.0625, 0.1071554978566341, 0.18371681153444983, 0.3149802624737183, 0.54002986944615305, 0.92587471228729035, 1.5874010519681998, 2.7215800003487542, 4.666116158304467, 8],\n    \"score_aggregation\": \"mean\",\n    \"portfolio_gap\": 5\n  },\n  \"huber\": {\n    \"folds\": 5,\n    \"repeats\": 1,\n    \"multipliers\": [0.5, 1, 1.5],\n    \"epsilon\": 0.10000000000000001,\n    \"radial_multipliers\": [0.25, 0.5, 1, 2, 4]\n  },\n  \"numerics\": {\n    \"eig_floor\": 1e-08,\n    \"glasso_thr\": 9.9999999999999995e-08,\n    \"glasso_kkt_tol\": 5.0000000000000002e-05,\n    \"glasso_maxit\": 10000,\n    \"psd_tol\": 2.0000000000000002e-05,\n    \"psd_maxit\": 4000,\n    \"tyler_tol\": 9.9999999999999995e-08,\n    \"tyler_maxit\": 2000\n  },\n  \"flw\": {\n    \"moment_estimator\": \"catoni\",\n    \"catoni_variance_multiplier\": 3,\n    \"psd_algorithm\": \"zhao_apg\",\n    \"mu_selection\": \"paper_rate\",\n    \"mu_multipliers\": [0.5, 2, 8],\n    \"mu_default\": 2,\n    \"zhao_epsilon\": 0.001,\n    \"gap_fraction\": 0.10000000000000001,\n    \"zhao_maxit\": 4000,\n    \"backtracking\": true,\n    \"eta_factor\": 1,\n    \"check_every\": 1,\n    \"final_diagnostic\": false,\n    \"dual_strategy\": \"adaptive\",\n    \"warm_start\": true\n  },\n  \"simulation\": {\n    \"n\": 250,\n    \"d\": 500,\n    \"m\": 3,\n    \"reps\": 100,\n    \"factor_dims\": [200, 300, 400, 500],\n    \"factor_reps\": 1000,\n    \"factor_max\": 5,\n    \"master_seed\": 20261123,\n    \"save_data\": true,\n    \"fixed_C\": {\n      \"TME\": 0.80000000000000004,\n      \"IPSN\": 1,\n      \"FLW\": 1,\n      \"SAMPLE\": 1\n    },\n    \"penalty_C\": [0.0625, 0.125, 0.25, 0.5, 1, 2, 4],\n    \"save_latent\": false,\n    \"save_estimates\": true,\n    \"retry_failed\": true,\n    \"population_integration_tol\": 1e-08,\n    \"shape_scale_scenarios\": [\"normal\", \"t2.2\"],\n    \"penalty_reps\": 12,\n    \"det_diagnostic_reps\": 2\n  },\n  \"portfolio\": {\n    \"train_months\": 120,\n    \"start\": \"2005-01-01\",\n    \"end\": \"2023-12-31\",\n    \"max_factors\": 10,\n    \"factor_settings\": [\"GR\", \"1\", \"2\", \"3\"],\n    \"missing_policy\": \"error\",\n    \"weight_policy\": \"constant\",\n    \"return_type\": \"raw\",\n    \"hac_kernel\": \"Bartlett\",\n    \"hac_bandwidth\": null\n  },\n  \"regtme\": {\n    \"alpha_rule\": \"data_contraction\",\n    \"contraction\": 0.5,\n    \"alpha_margin\": 0.10000000000000001,\n    \"alpha\": 10\n  },\n  \"methods\": [\"TME\", \"IPSN\", \"FLW\", \"SAMPLE\"],\n  \"covariance\": {\n    \"selection\": \"separate_shape_scale\",\n    \"separate_methods\": [\"TME\", \"IPSN\"],\n    \"shape_seed_rule\": \"original_main_scatter_seed\",\n    \"scale_loss\": \"held_out_unbiased_trace_quadratic_score\",\n    \"baselines\": \"FLW_and_SAMPLE_native_covariance_unchanged\",\n    \"fixed_appendix\": \"original_fixed_threshold_protocol_unchanged\",\n    \"tme_pilot_objective\": \"covariance_frobenius\",\n    \"radial_family\": \"absolute_h10\"\n  }\n}\n",
+  covariance = "{\n  \"version\": \"paper-unified-20261201\",\n  \"cv\": {\n    \"folds\": 5,\n    \"repeats\": 2,\n    \"C_grid\": [0.0625, 0.088388347648318447, 0.125, 0.17677669529663689, 0.25, 0.35355339059327379, 0.5, 0.70710678118654757, 1, 1.4142135623730951, 2, 2.8284271247461903, 4, 5.6568542494923806, 8],\n    \"max_expand\": 3,\n    \"local_refine_points\": 2,\n    \"pilot_folds\": 5,\n    \"pilot_repeats\": 1,\n    \"pilot_C_grid\": [0.0625, 0.1071554978566341, 0.18371681153444983, 0.3149802624737183, 0.54002986944615305, 0.92587471228729035, 1.5874010519681998, 2.7215800003487542, 4.666116158304467, 8],\n    \"score_aggregation\": \"mean\",\n    \"portfolio_gap\": 5\n  },\n  \"huber\": {\n    \"folds\": 5,\n    \"repeats\": 1,\n    \"multipliers\": [0.5, 1, 1.5],\n    \"epsilon\": 0.10000000000000001,\n    \"radial_multipliers\": [0.25, 0.5, 1, 2, 4]\n  },\n  \"numerics\": {\n    \"eig_floor\": 1e-08,\n    \"glasso_thr\": 9.9999999999999995e-08,\n    \"glasso_kkt_tol\": 5.0000000000000002e-05,\n    \"glasso_maxit\": 10000,\n    \"psd_tol\": 2.0000000000000002e-05,\n    \"psd_maxit\": 4000,\n    \"tyler_tol\": 9.9999999999999995e-08,\n    \"tyler_maxit\": 2000\n  },\n  \"flw\": {\n    \"moment_estimator\": \"catoni\",\n    \"catoni_variance_multiplier\": 3,\n    \"psd_algorithm\": \"zhao_apg\",\n    \"mu_selection\": \"paper_rate\",\n    \"mu_multipliers\": [0.5, 2, 8],\n    \"mu_default\": 2,\n    \"zhao_epsilon\": 0.001,\n    \"gap_fraction\": 0.10000000000000001,\n    \"zhao_maxit\": 4000,\n    \"backtracking\": true,\n    \"eta_factor\": 1,\n    \"check_every\": 1,\n    \"final_diagnostic\": false,\n    \"dual_strategy\": \"adaptive\",\n    \"warm_start\": true\n  },\n  \"simulation\": {\n    \"n\": 250,\n    \"d\": 500,\n    \"m\": 3,\n    \"reps\": 100,\n    \"factor_dims\": [200, 300, 400, 500],\n    \"factor_reps\": 1000,\n    \"factor_max\": 5,\n    \"master_seed\": 20261123,\n    \"save_data\": true,\n    \"fixed_C\": {\n      \"TME\": 0.80000000000000004,\n      \"IPSN\": 1,\n      \"FLW\": 1,\n      \"SAMPLE\": 1\n    },\n    \"penalty_C\": [0.0625, 0.125, 0.25, 0.5, 1, 2, 4],\n    \"save_latent\": false,\n    \"save_estimates\": true,\n    \"retry_failed\": true,\n    \"population_integration_tol\": 1e-08,\n    \"shape_scale_scenarios\": [\"normal\", \"t2.2\"],\n    \"penalty_reps\": 12,\n    \"det_diagnostic_reps\": 2\n  },\n  \"portfolio\": {\n    \"train_months\": 120,\n    \"start\": \"2005-01-01\",\n    \"end\": \"2023-12-31\",\n    \"max_factors\": 10,\n    \"factor_settings\": [\"GR\", \"1\", \"2\", \"3\"],\n    \"missing_policy\": \"error\",\n    \"weight_policy\": \"constant\",\n    \"return_type\": \"raw\",\n    \"hac_kernel\": \"Bartlett\",\n    \"hac_bandwidth\": null\n  },\n  \"regtme\": {\n    \"alpha_rule\": \"data_contraction\",\n    \"contraction\": 0.5,\n    \"alpha_margin\": 0.10000000000000001,\n    \"alpha\": 10\n  },\n  \"methods\": [\"TME\", \"IPSN\", \"FLW\", \"SAMPLE\"],\n  \"covariance\": {\n    \"selection\": \"separate_shape_scale\",\n    \"separate_methods\": [\"TME\", \"IPSN\"],\n    \"shape_seed_rule\": \"common_covariance_outer_folds\",\n    \"scale_loss\": \"held_out_unbiased_trace_quadratic_score\",\n    \"baselines\": \"FLW_and_SAMPLE_native_covariance_unchanged\",\n    \"fixed_appendix\": \"original_fixed_threshold_protocol_unchanged\",\n    \"tme_pilot_objective\": \"covariance_frobenius\",\n    \"radial_family\": \"absolute_h10\"\n  }\n}\n",
   precision = "{\n  \"version\": \"paper-unified-20261201\",\n  \"cv\": {\n    \"folds\": 5,\n    \"repeats\": 2,\n    \"C_grid\": [0.0625, 0.088388347648318447, 0.125, 0.17677669529663689, 0.25, 0.35355339059327379, 0.5, 0.70710678118654757, 1, 1.4142135623730951, 2, 2.8284271247461903, 4, 5.6568542494923806, 8],\n    \"max_expand\": 3,\n    \"pilot_folds\": 5,\n    \"pilot_repeats\": 1,\n    \"pilot_C_grid\": [0.0625, 0.1071554978566341, 0.18371681153444983, 0.3149802624737183, 0.54002986944615305, 0.92587471228729035, 1.5874010519681998, 2.7215800003487542, 4.666116158304467, 8],\n    \"score_aggregation\": \"mean\",\n    \"portfolio_gap\": 5,\n    \"local_refine_points\": 0\n  },\n  \"huber\": {\n    \"folds\": 5,\n    \"repeats\": 1,\n    \"multipliers\": [0.5, 1, 1.5],\n    \"epsilon\": 0.10000000000000001,\n    \"radial_multipliers\": [0.25, 0.5, 1, 2, 4]\n  },\n  \"numerics\": {\n    \"eig_floor\": 1e-08,\n    \"glasso_thr\": 9.9999999999999995e-08,\n    \"glasso_kkt_tol\": 5.0000000000000002e-05,\n    \"glasso_maxit\": 10000,\n    \"psd_tol\": 2.0000000000000002e-05,\n    \"psd_maxit\": 4000,\n    \"tyler_tol\": 9.9999999999999995e-08,\n    \"tyler_maxit\": 2000\n  },\n  \"flw\": {\n    \"moment_estimator\": \"catoni\",\n    \"catoni_variance_multiplier\": 3,\n    \"psd_algorithm\": \"zhao_apg\",\n    \"mu_selection\": \"paper_rate\",\n    \"mu_multipliers\": [0.5, 2, 8],\n    \"mu_default\": 2,\n    \"zhao_epsilon\": 0.001,\n    \"gap_fraction\": 0.10000000000000001,\n    \"zhao_maxit\": 4000,\n    \"backtracking\": true,\n    \"eta_factor\": 1,\n    \"check_every\": 1,\n    \"final_diagnostic\": false,\n    \"dual_strategy\": \"adaptive\",\n    \"warm_start\": true,\n    \"precision_delta_multiplier\": 1\n  },\n  \"simulation\": {\n    \"n\": 250,\n    \"d\": 500,\n    \"m\": 3,\n    \"reps\": 100,\n    \"factor_dims\": [200, 300, 400, 500],\n    \"factor_reps\": 1000,\n    \"factor_max\": 5,\n    \"master_seed\": 20261123,\n    \"save_data\": true,\n    \"fixed_C\": {\n      \"TME\": 0.80000000000000004,\n      \"IPSN\": 1,\n      \"FLW\": 1,\n      \"SAMPLE\": 1\n    },\n    \"penalty_C\": [0.0625, 0.125, 0.25, 0.5, 1, 2, 4],\n    \"save_latent\": false,\n    \"save_estimates\": true,\n    \"retry_failed\": true,\n    \"population_integration_tol\": 1e-08,\n    \"shape_scale_scenarios\": [\"normal\", \"t2.2\"],\n    \"penalty_reps\": 12,\n    \"det_diagnostic_reps\": 2\n  },\n  \"portfolio\": {\n    \"train_months\": 120,\n    \"start\": \"2005-01-01\",\n    \"end\": \"2023-12-31\",\n    \"max_factors\": 10,\n    \"factor_settings\": [\"GR\", \"1\", \"2\", \"3\"],\n    \"missing_policy\": \"error\",\n    \"weight_policy\": \"constant\",\n    \"return_type\": \"raw\",\n    \"hac_kernel\": \"Bartlett\",\n    \"hac_bandwidth\": null\n  },\n  \"regtme\": {\n    \"alpha_rule\": \"data_contraction\",\n    \"contraction\": 0.5,\n    \"alpha_margin\": 0.10000000000000001,\n    \"alpha\": 10\n  },\n  \"methods\": [\"SS\", \"TME\", \"IPSN\", \"FLW\", \"SAMPLE\", \"RegTME\"],\n  \"covariance\": {\n    \"selection\": \"joint\"\n  }\n}\n",
   factors = "{\n  \"version\": \"paper-unified-20261201\",\n  \"cv\": {\n    \"folds\": 5,\n    \"repeats\": 2,\n    \"C_grid\": [0.0625, 0.088388347648318447, 0.125, 0.17677669529663689, 0.25, 0.35355339059327379, 0.5, 0.70710678118654757, 1, 1.4142135623730951, 2, 2.8284271247461903, 4, 5.6568542494923806, 8],\n    \"max_expand\": 3,\n    \"pilot_folds\": 5,\n    \"pilot_repeats\": 1,\n    \"pilot_C_grid\": [0.0625, 0.1071554978566341, 0.18371681153444983, 0.3149802624737183, 0.54002986944615305, 0.92587471228729035, 1.5874010519681998, 2.7215800003487542, 4.666116158304467, 8],\n    \"score_aggregation\": \"mean\",\n    \"portfolio_gap\": 5,\n    \"local_refine_points\": 0\n  },\n  \"huber\": {\n    \"folds\": 5,\n    \"repeats\": 1,\n    \"multipliers\": [0.5, 1, 1.5],\n    \"epsilon\": 0.10000000000000001,\n    \"radial_multipliers\": [0.25, 0.5, 1, 2, 4]\n  },\n  \"numerics\": {\n    \"eig_floor\": 1e-08,\n    \"glasso_thr\": 9.9999999999999995e-08,\n    \"glasso_kkt_tol\": 5.0000000000000002e-05,\n    \"glasso_maxit\": 10000,\n    \"psd_tol\": 2.0000000000000002e-05,\n    \"psd_maxit\": 4000,\n    \"tyler_tol\": 9.9999999999999995e-08,\n    \"tyler_maxit\": 2000\n  },\n  \"flw\": {\n    \"moment_estimator\": \"catoni\",\n    \"catoni_variance_multiplier\": 3,\n    \"psd_algorithm\": \"zhao_apg\",\n    \"mu_selection\": \"paper_rate\",\n    \"mu_multipliers\": [0.5, 2, 8],\n    \"mu_default\": 2,\n    \"zhao_epsilon\": 0.001,\n    \"gap_fraction\": 0.10000000000000001,\n    \"zhao_maxit\": 4000,\n    \"backtracking\": true,\n    \"eta_factor\": 1,\n    \"check_every\": 1,\n    \"final_diagnostic\": false,\n    \"dual_strategy\": \"adaptive\",\n    \"warm_start\": true\n  },\n  \"simulation\": {\n    \"n\": 250,\n    \"d\": 500,\n    \"m\": 3,\n    \"reps\": 100,\n    \"factor_dims\": [200, 300, 400, 500],\n    \"factor_reps\": 1000,\n    \"factor_max\": 5,\n    \"master_seed\": 20261123,\n    \"save_data\": true,\n    \"fixed_C\": {\n      \"TME\": 0.80000000000000004,\n      \"IPSN\": 1,\n      \"FLW\": 1,\n      \"SAMPLE\": 1\n    },\n    \"penalty_C\": [0.0625, 0.125, 0.25, 0.5, 1, 2, 4],\n    \"save_latent\": false,\n    \"save_estimates\": true,\n    \"retry_failed\": true,\n    \"population_integration_tol\": 1e-08,\n    \"shape_scale_scenarios\": [\"normal\", \"t2.2\"],\n    \"penalty_reps\": 12,\n    \"det_diagnostic_reps\": 2\n  },\n  \"portfolio\": {\n    \"train_months\": 120,\n    \"start\": \"2005-01-01\",\n    \"end\": \"2023-12-31\",\n    \"max_factors\": 10,\n    \"factor_settings\": [\"GR\", \"1\", \"2\", \"3\"],\n    \"missing_policy\": \"error\",\n    \"weight_policy\": \"constant\",\n    \"return_type\": \"raw\",\n    \"hac_kernel\": \"Bartlett\",\n    \"hac_bandwidth\": null\n  },\n  \"regtme\": {\n    \"alpha_rule\": \"data_contraction\",\n    \"contraction\": 0.5,\n    \"alpha_margin\": 0.10000000000000001,\n    \"alpha\": 10\n  },\n  \"methods\": [\"TME\", \"IPSN\", \"FLW\", \"SAMPLE\", \"RegTME\", \"SS\"],\n  \"covariance\": {\n    \"selection\": \"joint\"\n  }\n}\n",
   empirical = "{\n  \"cv\": {\n    \"local_refine_points\": 0\n  },\n  \"covariance\": {\n    \"selection\": \"joint\"\n  },\n  \"flw\": {\n    \"precision_delta_multiplier\": null\n  },\n  \"portfolio\": {\n    \"source_contract\": \"wrds_documented_daily_v2\",\n    \"contract_dir\": \"data/empirical/contract_documented\",\n    \"reference_results\": \"reference/empirical/combined\",\n    \"return_type\": \"excess\",\n    \"missing_policy\": \"error\",\n    \"weight_policy\": \"constant\",\n    \"train_months\": 120,\n    \"start\": \"2005-01-01\",\n    \"end\": \"2023-12-31\",\n    \"factor_settings\": [\"GR\", \"1\", \"2\", \"3\"]\n  }\n}\n"
@@ -6119,6 +6212,13 @@ slurm_driver_plan <- function(cfg, experiments, scenarios, rep_ids = NULL) {
     if (anyNA(z$input_matrix_sha256) || anyNA(z$sample_hash) ||
         length(unique(z$input_matrix_sha256)) != 1L || length(unique(z$sample_hash)) != 1L)
       stop("Methods in one repetition did not use identical observations/targets")
+    if (z$experiment[1L] == "covariance" && z$task[1L] == "covariance") {
+      if (!all(c("outer_cv_seed", "outer_cv_hash") %in% names(z)) ||
+          anyNA(z$outer_cv_seed) || any(!is.finite(z$outer_cv_seed)) ||
+          length(unique(z$outer_cv_seed)) != 1L || anyNA(z$outer_cv_hash) ||
+          any(!nzchar(as.character(z$outer_cv_hash))) || length(unique(z$outer_cv_hash)) != 1L)
+        stop("Covariance methods in one repetition did not share the outer CV seed and partitions")
+    }
     data.frame(experiment=z$experiment[1L], task=z$task[1L], scenario=z$scenario[1L],
       replication=z$replication[1L], n=z$n[1L], d=z$d[1L],
       methods=paste(sort(unique(z$method)),collapse=","),

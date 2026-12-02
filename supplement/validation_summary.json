@@ -1,171 +1,456 @@
 {
   "status": "PASS",
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "platform": "Windows; R 4.5.1",
-  "test_process_isolation": "Original and six-file numerical runs used separate Rscript processes. Shared X was generated once; serialized matrix content was hashed before and after fitting.",
-  "definitions_and_profiles": {
-    "status": "PASS",
-    "original_functions": 191,
-    "compared_functions": 191,
-    "unmodified_functions": 186,
-    "changed_functions": [
-      ".sim_source_hashes",
-      "empirical_implementation_identity",
-      "implementation_fingerprint",
-      "run_empirical",
-      "slurm_driver_main"
-    ],
-    "allowed_changes": [
-      "implementation_fingerprint",
-      ".sim_source_hashes",
-      "empirical_implementation_identity",
-      "run_empirical",
-      "slurm_driver_main"
-    ],
-    "missing_functions": [],
-    "new_helpers": [
-      ".paper_code_files",
-      "paper_config",
-      "paper_main"
-    ],
-    "profile_identical": {
-      "scatter": true,
-      "covariance": true,
-      "precision": true,
-      "factors": true,
-      "empirical": true
+  "shared_partition_covariance": {
+    "protocol": "One generated sample and one pair of actual outer five-fold partitions per replication, passed to all four methods.",
+    "numerical_regression": {
+      "status": "PASS",
+      "method_pairs": 30,
+      "numeric_components": 27202,
+      "numeric_values": 6566030,
+      "maximum_absolute_difference": 0,
+      "cases": [
+        "normal n60 d24",
+        "t2.2 n40 d60"
+      ],
+      "tasks": [
+        "scatter",
+        "covariance",
+        "precision"
+      ],
+      "all_original_fit_components_compared": true,
+      "nested_pilot_selections_compared": true,
+      "actual_covariance_indices_equal": true,
+      "all_input_observations_unchanged": true,
+      "comparison": "Original fitting functions with the common covariance seed versus explicit shared partitions; separate R processes.",
+      "ignored_fields": [
+        "elapsed_seconds",
+        "scoring_seconds"
+      ],
+      "formal_grids_and_folds_retained": true,
+      "scope": "Numerical regression on two synthetic cases; dimensions reduced, no formal 400-case rerun."
     },
-    "comparison": "Exact deparsed formals and body ASTs, ignoring source-format attributes and comments.",
-    "allowance_scope": "Source-file identity, embedded-config/worker loading, and empirical I/O only; statistical function changes are not allowed."
+    "native_integration": {
+      "status": "PASS",
+      "native_fresh_smoke": {
+        "n": 60,
+        "d": 24,
+        "scenario": "normal",
+        "replication": 7,
+        "generated_X": 1,
+        "outer_partition_generations": 1,
+        "methods": [
+          "TME",
+          "IPSN",
+          "FLW",
+          "SAMPLE"
+        ],
+        "shape_scale_same_context": true,
+        "same_X_and_outer_split_hash": true,
+        "explicit_original_covariance_seed_matrix_max_errors": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "resumed_methods_without_fitting": 4,
+      "corrupt_checkpoint_outer_hash_rejected": true,
+      "overlapping_indices_rejected": true,
+      "mixed_parallel_hash_rejected": true,
+      "missing_parallel_hash_rejected": true,
+      "mixed_parallel_seed_rejected": true,
+      "noncovariance_identity_schema_unchanged": true,
+      "source_file_sha256": "8e6959f804280d99f549ecde7b7f1339164ff68d51377e8992abb51a0ebb97fa"
+    },
+    "parallel_isolation": {
+      "status": "PASS",
+      "six_files_only": [
+        "common.R",
+        "scatter.R",
+        "covariance.R",
+        "precision.R",
+        "factor.R",
+        "empirical.R"
+      ],
+      "workers": 2,
+      "distinct_worker_PIDs": [
+        4016,
+        7156
+      ],
+      "scenario": "normal",
+      "replications": [
+        7,
+        8
+      ],
+      "n": 60,
+      "d": 24,
+      "m": 3,
+      "all_formal_grids_folds_and_refinements_retained": true,
+      "methods": [
+        "TME",
+        "IPSN",
+        "FLW",
+        "SAMPLE"
+      ],
+      "metrics": 24,
+      "parameters": 8,
+      "cv_rows": 1760,
+      "summary_rows": 12,
+      "summary_n": 2,
+      "checkpoint_files": 8,
+      "independently_recomputed_summary": true,
+      "per_replication_data_and_actual_outer_indices": [
+        {
+          "replication": 7,
+          "actual_X_sha256": "f01b8b711c22608c8863d979f0936c41fd3da44b98a9b038e9460926c9605a03",
+          "outer_cv_sha256": "3102a1c9cec422e5ab1010a929a36ceb50124eac2480b5d7118242b675aa8072",
+          "outer_cv_seed": 662651853,
+          "methods": [
+            "FLW",
+            "IPSN",
+            "SAMPLE",
+            "TME"
+          ],
+          "actual_stored_indices_checked": 4
+        },
+        {
+          "replication": 8,
+          "actual_X_sha256": "41c78bf8969584a3ca20fa4532af0ef17377617500ba46e9126066700028f916",
+          "outer_cv_sha256": "d15bc916c0b4338a073b0f5d7856b021ce7c5132e05aa8cb5a3346d3a52956aa",
+          "outer_cv_seed": 437886786,
+          "methods": [
+            "FLW",
+            "IPSN",
+            "SAMPLE",
+            "TME"
+          ],
+          "actual_stored_indices_checked": 4
+        }
+      ],
+      "resume_reused_without_checkpoint_or_worker_log_changes": true,
+      "aggregate_only_results_identical_and_checkpoints_unchanged": true,
+      "all_six_source_files_unchanged": true,
+      "run_seconds": 49.779999999999994,
+      "resume_seconds": 1.0300000000000011,
+      "scope": "Independent two-worker covariance functional check at n=60,d=24; not full paper simulation."
+    },
+    "formal_draw_and_partition_identity": {
+      "status": "PASS",
+      "n": 250,
+      "d": 500,
+      "replication": 1,
+      "all_four_scenario_formal_draws_identical_to_original_functions_on_same_platform": true,
+      "all_four_scenario_outer_fold_hashes_match_completed_server_reference": true,
+      "identities": {
+        "normal": {
+          "input_matrix_sha256": "8ac44539fcecee5022e9261f4706a4679c7bf226694475fabbbbb18decd935c8",
+          "outer_cv_sha256": "fda0926f98f8611db5396f47953cc3ed9da66fcec55a2a6edc8a9e8396bf0fc6",
+          "seed": 26425499,
+          "original_and_integrated_local_draws_identical": true
+        },
+        "t4": {
+          "input_matrix_sha256": "918f3659eca760628f3433412d618669758187f663e3c591a4d602cd1b8ebec7",
+          "outer_cv_sha256": "2a4cd1ad40c36281da7fc71b638349bf50732f67cdbe320e180727f0c79c5b39",
+          "seed": 155743486,
+          "original_and_integrated_local_draws_identical": true
+        },
+        "t2.2": {
+          "input_matrix_sha256": "6eef7b046b6709d75a38be0c6beba7ac372e12bc0d8fcdbfd9a2feabae68a97f",
+          "outer_cv_sha256": "31800f108e5ea7bdb36d9425af1ace711f8407f9dc5415b1704f5a20eccee8a7",
+          "seed": 67754334,
+          "original_and_integrated_local_draws_identical": true
+        },
+        "mixture": {
+          "input_matrix_sha256": "e75c093fadff0ce18153a5c632d420756e6b913549ad5428e06af331ab377cda",
+          "outer_cv_sha256": "dd24939250153f9ce2d10d88e86ab6f8bb5b4857646bf151ae1435ee5b9d9005",
+          "seed": 422294147,
+          "original_and_integrated_local_draws_identical": true
+        }
+      },
+      "cross_platform_note": "BLAS-dependent matrix multiplication roundoff can change serialized X hashes across Windows and Linux; actual row partitions are platform invariant."
+    },
+    "source_definition_audit": {
+      "status": "PASS",
+      "existing_functions_compared": 194,
+      "unchanged_existing_functions": 187,
+      "changed_functions": [
+        ".sim_fit",
+        ".slurm_validate_shared_data",
+        "fit_separate_covariance",
+        "fit_tuned",
+        "run_simulation_suite",
+        "tune_flw_from_data",
+        "tune_from_data"
+      ],
+      "new_functions": [
+        ".cv_validate_supplied_splits",
+        ".sim_covariance_outer_context",
+        ".sim_validate_covariance_outer"
+      ],
+      "DGP_and_sample_hash_functions_identical": true,
+      "covariance_profile_only_change": "covariance.shape_seed_rule: original_main_scatter_seed -> common_covariance_outer_folds",
+      "other_profiles_identical": true,
+      "source_sha256": "8e6959f804280d99f549ecde7b7f1339164ff68d51377e8992abb51a0ebb97fa"
+    },
+    "public_smoke": {
+      "status": "PASS",
+      "formal_cv_rules_retained": true,
+      "precision": {
+        "methods": [
+          "SS",
+          "TME",
+          "IPSN",
+          "FLW",
+          "SAMPLE",
+          "RegTME"
+        ],
+        "n": 60,
+        "d": 24,
+        "m": 3,
+        "scenario": "normal",
+        "replication": 7,
+        "elapsed_seconds": 6.609999999999999,
+        "metric_rows": 47,
+        "parameter_rows": 8,
+        "cv_rows": 1200,
+        "all_main_methods_share_actual_X": true,
+        "main_input_sha256": "2e3e8b24888efc2154b5a642b8e32d544ef35deab4a75a864fab608b8971b5ba",
+        "input_unchanged_after_fitting": true,
+        "common_actual_outer_partitions": null,
+        "common_outer_cv_sha256": null,
+        "precision_S2_reuse": {
+          "pairs_checked": 1,
+          "cv_pairs_checked": 1,
+          "note": "Same observation-content hash, population-target hash, fitting task, seed, selected C, and fold scores; evaluation target alone differs."
+        },
+        "shared_data_groups": 3,
+        "selected_parameters": [
+          {
+            "task": "precision",
+            "method": "SS",
+            "selected_C": 0.25,
+            "selected_radial_multiplier": 1
+          },
+          {
+            "task": "precision",
+            "method": "TME",
+            "selected_C": 0.25,
+            "selected_radial_multiplier": 1
+          },
+          {
+            "task": "precision",
+            "method": "IPSN",
+            "selected_C": 0.25,
+            "selected_radial_multiplier": 1
+          },
+          {
+            "task": "precision",
+            "method": "FLW",
+            "selected_C": 0.25,
+            "selected_radial_multiplier": 1
+          },
+          {
+            "task": "precision",
+            "method": "SAMPLE",
+            "selected_C": 0.353553390593274,
+            "selected_radial_multiplier": 1
+          },
+          {
+            "task": "precision",
+            "method": "RegTME",
+            "selected_C": 0.5,
+            "selected_radial_multiplier": 1
+          },
+          {
+            "task": "hybrid_scatter",
+            "method": "SS",
+            "selected_C": 0.353553390593274,
+            "selected_radial_multiplier": 1
+          },
+          {
+            "task": "hybrid_precision",
+            "method": "SS",
+            "selected_C": 0.25,
+            "selected_radial_multiplier": 1
+          }
+        ]
+      },
+      "covariance": {
+        "methods": [
+          "TME",
+          "IPSN",
+          "FLW",
+          "SAMPLE"
+        ],
+        "n": 60,
+        "d": 24,
+        "m": 3,
+        "scenario": "normal",
+        "replication": 7,
+        "elapsed_seconds": 19.59,
+        "metric_rows": 12,
+        "parameter_rows": 4,
+        "cv_rows": 880,
+        "all_main_methods_share_actual_X": true,
+        "main_input_sha256": "f01b8b711c22608c8863d979f0936c41fd3da44b98a9b038e9460926c9605a03",
+        "input_unchanged_after_fitting": true,
+        "common_actual_outer_partitions": true,
+        "common_outer_cv_sha256": "3102a1c9cec422e5ab1010a929a36ceb50124eac2480b5d7118242b675aa8072",
+        "precision_S2_reuse": null,
+        "shared_data_groups": 1,
+        "selected_parameters": [
+          {
+            "task": "covariance",
+            "method": "TME",
+            "selected_C": 0.29730177875068,
+            "selected_radial_multiplier": 0.3
+          },
+          {
+            "task": "covariance",
+            "method": "IPSN",
+            "selected_C": 0.353553390593274,
+            "selected_radial_multiplier": 0.3
+          },
+          {
+            "task": "covariance",
+            "method": "FLW",
+            "selected_C": 0.420448207626857,
+            "selected_radial_multiplier": 1
+          },
+          {
+            "task": "covariance",
+            "method": "SAMPLE",
+            "selected_C": 0.594603557501361,
+            "selected_radial_multiplier": 1
+          }
+        ]
+      },
+      "scope": "Small independent functional check only; no historical package or empirical data, no formal paper-result rerun.",
+      "core_and_profile_files_unchanged": true
+    },
+    "manuscript_reference": {
+      "status": "PASS",
+      "cases": 400,
+      "replications_per_group": 100,
+      "raw_metric_rows": 4800,
+      "mean_and_sample_SD_recomputed": true,
+      "all_case_fold_hashes_match_baselines": true,
+      "generated_table_cells_verified": 48,
+      "generated_table_bold_winners_verified": 12
+    },
+    "scope": "The native integration and numerical regression checks use reduced dimensions with formal tuning rules. The 400-case manuscript reference is audited separately; no new full-size simulation was run during this code integration."
   },
-  "numerical_equivalence": {
+  "six_file_layout_validation_20261201": {
     "status": "PASS",
-    "method_pairs": 30,
-    "cases": [
-      "normal n60 d24",
-      "t2.2 n40 d60"
-    ],
-    "tasks": [
-      5,
-      4,
-      6
-    ],
-    "numeric_components": 27400,
-    "numeric_values": 6518444,
-    "max_absolute_difference": 0,
-    "max_scaled_difference": 0,
-    "matrices_parameters_CV_inner_pilot_metrics_compared": true,
-    "input_content_identical_and_unchanged": true,
-    "all_five_profiles_identical": true,
-    "formal_grids_and_folds_retained": true,
-    "ignored_only_runtime_measurement_fields": [
-      "elapsed_seconds",
-      "scoring_seconds"
-    ],
-    "pilot_selection_calls_per_version": 66,
-    "elapsed_seconds": {
-      "old": 62.280000000000015,
-      "new": 61.840000000000011
+    "date": "2026-12-01",
+    "platform": "Windows; R 4.5.1",
+    "test_process_isolation": "Original and six-file numerical runs used separate Rscript processes. Shared X was generated once; serialized matrix content was hashed before and after fitting.",
+    "definitions_and_profiles": {
+      "status": "PASS",
+      "original_functions": 191,
+      "compared_functions": 191,
+      "unmodified_functions": 186,
+      "changed_functions": [
+        ".sim_source_hashes",
+        "empirical_implementation_identity",
+        "implementation_fingerprint",
+        "run_empirical",
+        "slurm_driver_main"
+      ],
+      "allowed_changes": [
+        "implementation_fingerprint",
+        ".sim_source_hashes",
+        "empirical_implementation_identity",
+        "run_empirical",
+        "slurm_driver_main"
+      ],
+      "missing_functions": [],
+      "new_helpers": [
+        ".paper_code_files",
+        "paper_config",
+        "paper_main"
+      ],
+      "profile_identical": {
+        "scatter": true,
+        "covariance": true,
+        "precision": true,
+        "factors": true,
+        "empirical": true
+      },
+      "comparison": "Exact deparsed formals and body ASTs, ignoring source-format attributes and comments.",
+      "allowance_scope": "Source-file identity, embedded-config/worker loading, and empirical I/O only; statistical function changes are not allowed."
     },
-    "scope": "Two test cases, 30 method pairs, with the dimensions and tuning settings recorded above."
-  },
-  "factor_selectors": {
-    "status": "PASS",
-    "cases": ["normal_lowdim", "t22_highdim"],
-    "spatial_medians_signs_matrices_spectra_and_ER_GR_identical": true,
-    "maximum_absolute_difference": 0
-  },
-  "isolated_parallel_execution": {
-    "status": "PASS",
-    "isolated_source_files": [
-      "common.R",
-      "scatter.R",
-      "covariance.R",
-      "precision.R",
-      "factor.R",
-      "empirical.R"
-    ],
-    "source_file_count": 6,
-    "outside_project_working_directory": true,
-    "public_entry_checks": {
-      "scatter.R": true,
-      "covariance.R": true,
-      "precision.R": true,
-      "factor.R": true,
-      "empirical.R": true
+    "numerical_equivalence": {
+      "status": "PASS",
+      "method_pairs": 30,
+      "cases": [
+        "normal n60 d24",
+        "t2.2 n40 d60"
+      ],
+      "tasks": [
+        5,
+        4,
+        6
+      ],
+      "numeric_components": 27400,
+      "numeric_values": 6518444,
+      "max_absolute_difference": 0,
+      "max_scaled_difference": 0,
+      "matrices_parameters_CV_inner_pilot_metrics_compared": true,
+      "input_content_identical_and_unchanged": true,
+      "all_five_profiles_identical": true,
+      "formal_grids_and_folds_retained": true,
+      "ignored_only_runtime_measurement_fields": [
+        "elapsed_seconds",
+        "scoring_seconds"
+      ],
+      "pilot_selection_calls_per_version": 66,
+      "elapsed_seconds": {
+        "old": 62.280000000000015,
+        "new": 61.84000000000001
+      },
+      "scope": "Two test cases, 30 method pairs, with the dimensions and tuning settings recorded above."
     },
-    "workers": 2,
-    "distinct_worker_processes": 2,
-    "replications": [
-      7,
-      8
-    ],
-    "profile": "precision",
-    "n": 60,
-    "d": 24,
-    "formal_grids_and_folds_retained": true,
-    "methods": [
-      "SS",
-      "TME",
-      "IPSN",
-      "FLW",
-      "SAMPLE",
-      "RegTME"
-    ],
-    "metrics": 94,
-    "parameters": 16,
-    "cv_rows": 2400,
-    "summary_rows": 47,
-    "summary_replications_per_cell": 2,
-    "independent_summary_recomputed": true,
-    "shared_data_groups": 6,
-    "SS_S2_fit_objects_identical": true,
-    "SS_S2_reuse_pairs": 2,
-    "SS_S2_CV_pairs": 2,
-    "guard_rejections": {
-      "mixed_method_observations": true,
-      "changed_S2_observations": true,
-      "changed_S2_C": true,
-      "changed_S2_CV_score": true,
-      "missing_S2_CV": true,
-      "missing_CV_score_column": true
+    "factor_selectors": {
+      "status": "PASS",
+      "cases": [
+        "normal_lowdim",
+        "t22_highdim"
+      ],
+      "spatial_medians_signs_matrices_spectra_and_ER_GR_identical": true,
+      "maximum_absolute_difference": 0
     },
-    "real_checkpoint_resume": true,
-    "resume_did_not_refit_or_rewrite_checkpoints": true,
-    "aggregate_only_identical": true,
-    "source_unchanged": true,
-    "run_seconds": 6,
-    "resume_seconds": 0.55000000000000071,
-    "scope": "Two precision+hybrid test repetitions using an isolated copy of the six runtime files."
-  },
-  "empirical": {
-    "status": "PASS",
-    "outside_project_cwd": true,
-    "identical_empirical_config": true,
-    "synthetic": {
-      "n": 540,
-      "d": 6,
-      "method": "TME",
-      "full_temporal_grids": true,
-      "C": 0.17677669529663689,
-      "pilot_C": 0.0009765625,
-      "max_errors": {
-        "shape": 0,
-        "precision": 0,
-        "weights": 0
-      }
-    },
-    "complete_data_audit": {
-      "months": 228,
-      "unresolved": 0,
-      "matches_original_summary": true
-    },
-    "formal_empirical_fits": 0
-  },
-  "public_smoke": {
-    "status": "PASS",
-    "formal_cv_rules_retained": true,
-    "precision": {
+    "isolated_parallel_execution": {
+      "status": "PASS",
+      "isolated_source_files": [
+        "common.R",
+        "scatter.R",
+        "covariance.R",
+        "precision.R",
+        "factor.R",
+        "empirical.R"
+      ],
+      "source_file_count": 6,
+      "outside_project_working_directory": true,
+      "public_entry_checks": {
+        "scatter.R": true,
+        "covariance.R": true,
+        "precision.R": true,
+        "factor.R": true,
+        "empirical.R": true
+      },
+      "workers": 2,
+      "distinct_worker_processes": 2,
+      "replications": [
+        7,
+        8
+      ],
+      "profile": "precision",
+      "n": 60,
+      "d": 24,
+      "formal_grids_and_folds_retained": true,
       "methods": [
         "SS",
         "TME",
@@ -174,48 +459,123 @@
         "SAMPLE",
         "RegTME"
       ],
-      "n": 60,
-      "d": 24,
-      "m": 3,
-      "scenario": "normal",
-      "replication": 7,
-      "elapsed_seconds": 4.2699999999999996,
-      "metric_rows": 47,
-      "parameter_rows": 8,
-      "cv_rows": 1200,
-      "all_main_methods_share_actual_X": true,
-      "input_unchanged_after_fitting": true,
-      "precision_S2_reuse": {
-        "pairs_checked": 1,
-        "cv_pairs_checked": 1,
-        "note": "Same observation-content hash, population-target hash, fitting task, seed, selected C, and fold scores; evaluation target alone differs."
-      }
+      "metrics": 94,
+      "parameters": 16,
+      "cv_rows": 2400,
+      "summary_rows": 47,
+      "summary_replications_per_cell": 2,
+      "independent_summary_recomputed": true,
+      "shared_data_groups": 6,
+      "SS_S2_fit_objects_identical": true,
+      "SS_S2_reuse_pairs": 2,
+      "SS_S2_CV_pairs": 2,
+      "guard_rejections": {
+        "mixed_method_observations": true,
+        "changed_S2_observations": true,
+        "changed_S2_C": true,
+        "changed_S2_CV_score": true,
+        "missing_S2_CV": true,
+        "missing_CV_score_column": true
+      },
+      "real_checkpoint_resume": true,
+      "resume_did_not_refit_or_rewrite_checkpoints": true,
+      "aggregate_only_identical": true,
+      "source_unchanged": true,
+      "run_seconds": 6,
+      "resume_seconds": 0.5500000000000007,
+      "scope": "Two precision+hybrid test repetitions using an isolated copy of the six runtime files."
     },
-    "covariance": {
-      "methods": [
-        "TME",
-        "IPSN",
-        "FLW",
-        "SAMPLE"
-      ],
-      "n": 60,
-      "d": 24,
-      "m": 3,
-      "scenario": "normal",
-      "replication": 7,
-      "elapsed_seconds": 10.790000000000001,
-      "metric_rows": 12,
-      "parameter_rows": 4,
-      "cv_rows": 880,
-      "all_main_methods_share_actual_X": true,
-      "input_unchanged_after_fitting": true
+    "empirical": {
+      "status": "PASS",
+      "outside_project_cwd": true,
+      "identical_empirical_config": true,
+      "synthetic": {
+        "n": 540,
+        "d": 6,
+        "method": "TME",
+        "full_temporal_grids": true,
+        "C": 0.1767766952966369,
+        "pilot_C": 0.0009765625,
+        "max_errors": {
+          "shape": 0,
+          "precision": 0,
+          "weights": 0
+        }
+      },
+      "complete_data_audit": {
+        "months": 228,
+        "unresolved": 0,
+        "matches_original_summary": true
+      },
+      "formal_empirical_fits": 0
     },
-    "core_and_profile_files_unchanged": true,
-    "scope": "Independent functional check on synthetic data using the six runtime files and the formal CV rules."
+    "public_smoke": {
+      "status": "PASS",
+      "formal_cv_rules_retained": true,
+      "precision": {
+        "methods": [
+          "SS",
+          "TME",
+          "IPSN",
+          "FLW",
+          "SAMPLE",
+          "RegTME"
+        ],
+        "n": 60,
+        "d": 24,
+        "m": 3,
+        "scenario": "normal",
+        "replication": 7,
+        "elapsed_seconds": 4.27,
+        "metric_rows": 47,
+        "parameter_rows": 8,
+        "cv_rows": 1200,
+        "all_main_methods_share_actual_X": true,
+        "input_unchanged_after_fitting": true,
+        "precision_S2_reuse": {
+          "pairs_checked": 1,
+          "cv_pairs_checked": 1,
+          "note": "Same observation-content hash, population-target hash, fitting task, seed, selected C, and fold scores; evaluation target alone differs."
+        }
+      },
+      "covariance": {
+        "methods": [
+          "TME",
+          "IPSN",
+          "FLW",
+          "SAMPLE"
+        ],
+        "n": 60,
+        "d": 24,
+        "m": 3,
+        "scenario": "normal",
+        "replication": 7,
+        "elapsed_seconds": 10.790000000000001,
+        "metric_rows": 12,
+        "parameter_rows": 4,
+        "cv_rows": 880,
+        "all_main_methods_share_actual_X": true,
+        "input_unchanged_after_fitting": true
+      },
+      "core_and_profile_files_unchanged": true,
+      "scope": "Independent functional check on synthetic data using the six runtime files and the formal CV rules."
+    },
+    "test_context": [
+      "Numerical comparisons used the sample sizes and replication counts recorded in each test section.",
+      "The empirical audit checked all 228 months of the private licensed-data contract without publishing the source data.",
+      "Timings refer to the recorded test cases on Windows with R 4.5.1."
+    ],
+    "source_sha256": {
+      "common.R": "cd732cee9a5d0874963fe0b19c3231ceab70de4522b689d8a4387c09741a31d9",
+      "scatter.R": "429c4679efb1dde5e97c2f96cc478ccfc10672612d2e211f5f3edd62b7029182",
+      "covariance.R": "69cbcda14384eb0bd8f4156a16e25bc0dd847daedf6e7e849e6fee00f3b7e122",
+      "precision.R": "9d0cbd9e10ba9f865eb31fef45b834050bb0ec02fed90169af6c8a9866732723",
+      "factor.R": "09bea8c3f4d5bea21b7bfa81aa96441894153db3a3c8af17f69635fcf5e5ffab",
+      "empirical.R": "208abf4331297130eaf85082d0e981656a0d20d8c18f2464604a2f8685e49bd8"
+    }
   },
-  "test_context": ["Numerical comparisons used the sample sizes and replication counts recorded in each test section.", "The empirical audit checked all 228 months of the private licensed-data contract without publishing the source data.", "Timings refer to the recorded test cases on Windows with R 4.5.1."],
   "source_sha256": {
-    "common.R": "cd732cee9a5d0874963fe0b19c3231ceab70de4522b689d8a4387c09741a31d9",
+    "common.R": "8e6959f804280d99f549ecde7b7f1339164ff68d51377e8992abb51a0ebb97fa",
     "scatter.R": "429c4679efb1dde5e97c2f96cc478ccfc10672612d2e211f5f3edd62b7029182",
     "covariance.R": "69cbcda14384eb0bd8f4156a16e25bc0dd847daedf6e7e849e6fee00f3b7e122",
     "precision.R": "9d0cbd9e10ba9f865eb31fef45b834050bb0ec02fed90169af6c8a9866732723",

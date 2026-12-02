@@ -1,0 +1,35 @@
+\begin{table*}[htbp]
+\centering
+\caption{Estimation performance of each method for covariance matrix with $(n,d)=(250,500)$. Reported values are means and standard deviations (in parentheses) over 100 replications per scenario. Boldface indicates the smallest unrounded mean for each criterion within each scenario. All methods use identical observations and outer cross-validation splits within each replication.}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccc}
+\hline
+Method & {$\|\hat{\bms}-\bms_0\|_{\max}$} & {$\|\hat{\bms}-\bms_0\|_{\bms_0}$} & {$\|\hat{\bms}-\bms_0\|_2$} \\
+\hline
+\multicolumn{4}{c}{Scenario I}\\ \hline
+SAMPLE & \textbf{0.54}(0.18) & \textbf{1.69}(0.09) & \textbf{22.68}(6.41) \\
+POET-TME & 0.56(0.19) & 1.86(0.03) & 23.48(6.93) \\
+FLW & 0.55(0.18) & 3.51(0.15) & 23.13(6.71) \\
+IPSN & 0.55(0.19) & 1.94(0.03) & 23.32(6.57) \\
+\hline
+\multicolumn{4}{c}{Scenario II}\\ \hline
+SAMPLE & 1.17(0.64) & 3.37(1.56) & 52.10(32.33) \\
+POET-TME & \textbf{0.72}(0.28) & \textbf{1.85}(0.31) & \textbf{29.85}(11.34) \\
+FLW & 1.03(0.55) & 6.79(2.45) & 34.18(16.45) \\
+IPSN & 0.75(0.37) & 1.93(0.36) & 31.36(14.97) \\
+\hline
+\multicolumn{4}{c}{Scenario III}\\ \hline
+SAMPLE & 3.81(4.99) & 5.11(7.73) & 159.19(185.58) \\
+POET-TME & 2.34(0.78) & \textbf{0.73}(0.34) & 91.92(27.45) \\
+FLW & 3.23(3.66) & 9.26(13.48) & 102.82(57.42) \\
+IPSN & \textbf{2.34}(0.76) & 0.75(0.35) & \textbf{91.22}(25.93) \\
+\hline
+\multicolumn{4}{c}{Scenario IV}\\ \hline
+SAMPLE & 0.92(0.28) & 2.77(0.24) & 40.25(11.14) \\
+POET-TME & \textbf{0.63}(0.24) & \textbf{1.86}(0.23) & \textbf{26.68}(9.28) \\
+FLW & 0.85(0.26) & 6.51(0.73) & 30.86(10.87) \\
+IPSN & 0.68(0.26) & 1.94(0.27) & 28.51(9.95) \\
+\hline
+\end{tabular}
+\label{tab:sigma_err}
+\end{table*}

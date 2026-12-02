@@ -54,7 +54,7 @@ To run one formal-size replication in a separate output folder:
 Rscript --vanilla precision.R --run --scenarios=normal --rep-ids=1 --workers=1 --out=outputs/precision_one
 ```
 
-Repeat the same command to resume that request. Results go to `outputs/<task>/` by default; complete simulation summaries are under `results/combined`. Source, configuration and sample identities are checked before reuse and aggregation. Use a new output directory when changing code or settings, including when moving from the preceding modular release to this six-file release.
+Repeat the same command to resume that request. Results go to `outputs/<task>/` by default; complete simulation summaries are under `results/combined`. Source, configuration and sample identities are checked before reuse and aggregation. Use a new output directory when changing code or settings, including when upgrading to the current shared-partition covariance implementation.
 
 ## Empirical data
 
@@ -69,7 +69,7 @@ The two data archives formerly in `previous_version/` were backed up locally and
 
 ## Results and validation
 
-All methods in a simulation replication use the same generated sample. Numerical methods, tuning grids, validation splits and seeds are preserved from the preceding unified implementation; the six-file organization changes loading and execution paths. Table S2 reuses the SS precision fit and tuning from Table 3.
+All methods in a simulation replication use the same generated sample. For covariance estimation, `covariance.R` generates one sample and one pair of randomized five-fold partitions per replication, then fits TME, IPSN, FLW, and SAMPLE using those same observations and actual training/validation indices. TME and IPSN also use these partitions for both shape and scale selection. Each method retains its own validation loss, tuning grid, and training-only nuisance estimation. Table S2 reuses the SS precision fit and tuning from Table 3.
 
 The [reference tables](supplement/reference/README.md) contain the aggregate results reported in the manuscript. [Validation details](supplement/VALIDATION.md) document numerical comparisons on shared samples, parameter selection, parallel execution, and checkpoint reuse, with the tested settings and results.
 

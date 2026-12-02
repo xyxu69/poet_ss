@@ -1,5 +1,17 @@
 # Validation of the six-file distribution
 
+## Shared-partition covariance implementation
+
+The covariance entry generates each observation matrix once and creates one pair of randomized five-fold partitions before fitting the four methods. Those actual row indices are passed explicitly to all four fits. TME and IPSN use the same outer indices for angular shape selection and radial-scale selection. Internal pilots use only their supplied training subsets. Each method retains its stated loss, candidate grids, and feasibility rules.
+
+The manuscript covariance reference contains 400 complete cases: four scenarios with 100 replications each (`n=250, d=500, m=3`). All 4,800 individual error values are finite, and the 400 sets of actual outer indices were checked for agreement across methods. All 48 means and sample standard deviations were independently recomputed; table ordering and all 12 bold minima were checked before rounding.
+
+Current implementation checks and source hashes are recorded under `shared_partition_covariance` and `source_sha256` in [validation_summary.json](validation_summary.json). They include numerical comparisons against the original fitting functions supplied with the same covariance seed, and an integrated run that creates data and partitions before fitting every method.
+
+The current numerical regression compared 30 method fits across normal and heavy-tailed samples, covering 6,566,030 numeric values, including nested pilot selections; the maximum difference was zero. An isolated two-worker covariance run produced 24 error rows, eight parameter rows, and 12 independently recomputed summary rows. All eight stored fits used the expected shared observation and outer-partition hashes within each replication. Resume and aggregation-only checks preserved checkpoints and results. Invalid or mixed fold records were rejected.
+
+## Earlier layout validation
+
 The six-file layout was checked against the preceding modular implementation on Windows with R 4.5.1. The packaging change preserves the statistical procedures and embedded experiment profiles.
 
 | Check | Result |
