@@ -581,5 +581,60 @@
     "precision.R": "9d0cbd9e10ba9f865eb31fef45b834050bb0ec02fed90169af6c8a9866732723",
     "factor.R": "09bea8c3f4d5bea21b7bfa81aa96441894153db3a3c8af17f69635fcf5e5ffab",
     "empirical.R": "208abf4331297130eaf85082d0e981656a0d20d8c18f2464604a2f8685e49bd8"
+  },
+  "empirical_reference_sync_20261202": {
+    "status": "PASS",
+    "date": "2026-12-02",
+    "scope": "Reference-file synchronization only; no estimator refitting and no algorithm changes.",
+    "mapping": "S3=m1; S4=m2; S5=m3",
+    "tables_verified": 5,
+    "rounded_risk_and_star_cells_verified": 588,
+    "saved_risk_and_pvalue_aggregates_checked": true,
+    "all_five_references_match_current_manuscript": true,
+    "source_table_bytes_preserved": true,
+    "m1_source_sha256": "6282ee97480ba42105f30f7f1ed026aaf7b25fc7f09ba3f037e07e83417b20bc",
+    "formal_empirical_fits": 0,
+    "table_details": [
+      {
+        "table": "Table5",
+        "factor_setting": "GR",
+        "file": "supplement/reference/empirical/Table5_portfolio_risk_GR.csv",
+        "cells_checked": 140,
+        "exact_source_bytes": true,
+        "sha256": "09c9a09ed101ba7ed98f8c3e227f1f699a6df90da54ce21a4a5bffc3f5ab708f"
+      },
+      {
+        "table": "TableS3",
+        "factor_setting": "1",
+        "file": "supplement/reference/empirical/TableS3_portfolio_risk_m1.csv",
+        "cells_checked": 140,
+        "exact_source_bytes": true,
+        "sha256": "6282ee97480ba42105f30f7f1ed026aaf7b25fc7f09ba3f037e07e83417b20bc"
+      },
+      {
+        "table": "TableS4",
+        "factor_setting": "2",
+        "file": "supplement/reference/empirical/TableS4_portfolio_risk_m2.csv",
+        "cells_checked": 140,
+        "exact_source_bytes": true,
+        "sha256": "3930c5f92c47fac5bb8e4457065de24d55a1cb3bfe7d536f4c80536628a02582"
+      },
+      {
+        "table": "TableS5",
+        "factor_setting": "3",
+        "file": "supplement/reference/empirical/TableS5_portfolio_risk_m3.csv",
+        "cells_checked": 140,
+        "exact_source_bytes": true,
+        "sha256": "2a7af52fcfd7943975d29d0c026e08eded013483266302786b9bf2a8b9e7af6d"
+      },
+      {
+        "table": "Table6",
+        "factor_setting": "GR;1;2;3",
+        "file": "supplement/reference/empirical/Table6_factor_sensitivity.csv",
+        "cells_checked": 28,
+        "exact_source_bytes": true,
+        "sha256": "8ac277ecafdc489de09c44f4b2fff5f8c78c1338757cb9dcc2fcb5a986877b8f"
+      }
+    ]
   }
 }

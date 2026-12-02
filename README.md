@@ -12,7 +12,7 @@ There are **six R files for running the experiments**. Choose one of the five ta
 | `covariance.R` | Covariance matrix estimation | 2 |
 | `precision.R` | Precision matrices and supplementary SS targets | 3, S1, S2 |
 | `factor.R` | Factor-number selection | 4 |
-| `empirical.R` | Portfolio experiment | 5, 6, S3, S4 |
+| `empirical.R` | Portfolio experiment | 5, 6, S3–S5 |
 | `common.R` | Shared functions and task settings; loaded automatically | — |
 
 The other folders are supporting material: `supplement/` contains installation, data preparation, validation and manuscript reference tables; `previous_version/` contains the original repository code.

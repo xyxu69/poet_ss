@@ -21,14 +21,15 @@ The covariance reference uses identical observations and outer training/validati
 
 ## Empirical aggregates
 
-The four CSV files in [`empirical/`](empirical/) preserve only the manuscript's annual or full-period portfolio-risk tables:
+The five CSV files in [`empirical/`](empirical/) preserve only the manuscript's annual or full-period portfolio-risk tables:
 
 | File | Contents |
 | --- | --- |
 | `Table5_portfolio_risk_GR.csv` | Annual and full-period risk with the GR factor rule |
 | `Table6_factor_sensitivity.csv` | Full-period risk for GR and fixed factor numbers 1, 2, and 3 |
-| `TableS3_portfolio_risk_m2.csv` | Annual and full-period risk with two factors |
-| `TableS4_portfolio_risk_m3.csv` | Annual and full-period risk with three factors |
+| `TableS3_portfolio_risk_m1.csv` | Annual and full-period risk with one factor |
+| `TableS4_portfolio_risk_m2.csv` | Annual and full-period risk with two factors |
+| `TableS5_portfolio_risk_m3.csv` | Annual and full-period risk with three factors |
 
 Values retain their original printed rounding and significance-star strings. Stars reproduce the manuscript's one-sided HAC comparisons with POET-TME in the same factor setting. These aggregates alone do not permit recomputation of the tests. They contain no individual-security records, monthly portfolio weights, or daily portfolio returns. Required licensed inputs and their reconstruction are described in [the data documentation](../data_preparation/README.md).
 

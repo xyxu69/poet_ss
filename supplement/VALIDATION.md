@@ -39,3 +39,9 @@ Rscript --vanilla supplement/smoke.R
 The first command only checks installed dependencies. The smoke check creates synthetic data, fits all six precision methods plus S1/S2 and all four covariance methods, and checks shared samples, matrix validity, and SS reuse. It needs neither the preceding code package nor licensed empirical data. It leaves the six runtime files and embedded formal configurations unchanged. An optional `--report=PATH` writes a JSON report.
 
 The checks above verify numerical equivalence and functional integrity for the specified test cases. Detailed test counts, settings, and source hashes are recorded in [validation_summary.json](validation_summary.json).
+
+## Empirical reference-table synchronization
+
+The empirical reference tables and table-to-code map now follow the current supplement: Table S3 uses one factor, Table S4 uses two factors, and Table S5 uses three factors. The one-factor CSV is copied from the saved formal aggregate results; the two- and three-factor CSVs retain their contents under the corrected table numbers.
+
+All five empirical reference CSVs (Tables 5, 6, and S3–S5) were checked against the saved risk and HAC-test aggregates and the current manuscript: all 588 printed risk values and significance-star strings agree. No estimator was refitted, and the six runtime R files are unchanged. The check is recorded under `empirical_reference_sync_20261202` in [validation_summary.json](validation_summary.json).
