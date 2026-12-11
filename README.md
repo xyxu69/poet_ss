@@ -65,11 +65,11 @@ Rscript --vanilla empirical.R --run --mode=portfolio --out=outputs/empirical
 
 The local complete package contains the reviewed data in `data/empirical/`. The public GitHub release supplies the [data preparation code and instructions](supplement/data_preparation/README.md), including the export-query generator and the original construction rules. It does not add the new licensed WRDS/CRSP/Compustat observations. Obtain the appropriate data access before rebuilding the inputs; the code license does not grant data rights.
 
-## Results and validation
+## Results
 
 All methods in a simulation replication use the same generated sample. For covariance estimation, `covariance.R` generates one sample and one pair of randomized five-fold partitions per replication, then fits TME, IPSN, FLW, and SAMPLE using those same observations and actual training/validation indices. TME and IPSN also use these partitions for both shape and scale selection. Each method retains its own validation loss, tuning grid, and training-only nuisance estimation. Table S2 reuses the SS precision fit and tuning from Table 3.
 
-The code in this repository reproduces the simulation and portfolio results reported in the manuscript. The experiments have completed, and the reported results have been checked against the manuscript tables. The [reference tables](supplement/reference/README.md) contain the reported aggregate results. [Validation details](supplement/VALIDATION.md) summarize the completed runs and computational checks.
+The simulation and portfolio results reported in the manuscript were generated using the experiment implementations provided in this repository. The [reference tables](supplement/reference/README.md) contain these aggregate results. See [experiment details](supplement/VALIDATION.md) for the completed runs and computational checks.
 
 ## License and citation
 

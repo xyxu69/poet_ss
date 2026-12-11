@@ -1,6 +1,6 @@
 # Manuscript reference tables
 
-These files contain the aggregate simulation and portfolio results reported in the manuscript. The results were generated using the experiment implementations provided in this repository and can be used to check new runs. Estimator fits use the input observations; the aggregate tables are not fitting inputs.
+These files contain the aggregate simulation and portfolio results reported in the manuscript. The results were generated using the experiment implementations provided in this repository. Estimator fits use the input observations; the aggregate tables are not fitting inputs.
 
 ## Simulation tables
 
@@ -33,4 +33,4 @@ The five CSV files in [`empirical/`](empirical/) contain the manuscript's annual
 
 Values retain their original printed rounding and significance-star strings. Stars reproduce the manuscript's one-sided HAC comparisons with POET-TME in the same factor setting. These aggregates alone do not permit recomputation of the tests. They contain no individual-security records, monthly portfolio weights, or daily portfolio returns. Required licensed inputs and their reconstruction are described in [the data documentation](../data_preparation/README.md).
 
-The [table-to-code map](../TABLE_CODE_MAP.csv) identifies the profile and task for every table. Save generated outputs in `outputs/` or another explicitly chosen run directory, keeping these manuscript reference values for comparison.
+The [table-to-code map](../TABLE_CODE_MAP.csv) identifies the profile and task for every table. Save new outputs in `outputs/` or another explicitly chosen run directory.

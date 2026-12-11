@@ -1,22 +1,22 @@
-# Computational validation
+# Experiment details and computational checks
 
-The simulation and portfolio experiments have completed, and the reported results have been checked against the manuscript tables. The public scripts implement the validated procedures and experiment settings.
+The simulation and portfolio results reported in the manuscript were generated using the experiment implementations provided in this repository. The completed experiments are summarized below.
 
 ## Completed experiments
 
-| Experiment | Completed runs and result checks |
-| --- | --- |
-| Scatter estimation | All four scenarios, with 100 replications per scenario. All 200 printed mean and standard-deviation values in Table 1 agree with the completed results. |
-| Covariance estimation | All four scenarios, with 100 replications per scenario: 400 cases and 1,600 method fits. All 4,800 individual errors, selected parameters, and the 96 mean and standard-deviation values in Table 2 agree. The covariance-loss diagnostics reported in the manuscript also agree. |
-| Precision estimation | All four scenarios, with 100 replications per scenario. All 18,800 individual error values and the 376 printed mean and standard-deviation values across Tables 3, S1, and S2 agree. Table 3 bold markers and the shared POET-SS fit and tuning for Table S2 were checked. |
-| Factor-number selection | All four scenarios and four dimensions, with 1,000 replications per setting. The 160 reported frequency values agree with the completed ER/GR selection records. |
-| Portfolio analysis | All 228 months and 4,781 trading days are covered. All 588 printed risk values and significance-star strings in Tables 5, 6, and S3–S5 agree with the formal portfolio and HAC-test aggregates. |
+| Experiment | Completed runs | Reported results |
+| --- | --- | --- |
+| Scatter estimation | All four scenarios, with 100 replications per scenario. | Table 1. |
+| Covariance estimation | All four scenarios, with 100 replications per scenario: 400 cases and 1,600 method fits. | Table 2 and the covariance-loss diagnostics. |
+| Precision estimation | All four scenarios, with 100 replications per scenario. | Tables 3, S1, and S2. Table S2 reuses the POET-SS fit and tuning from Table 3. |
+| Factor-number selection | All four scenarios and four dimensions, with 1,000 replications per setting. | Table 4. |
+| Portfolio analysis | All 228 months and 4,781 trading days. | Tables 5, 6, and S3–S5. |
 
 ## Shared samples and computational checks
 
 All methods within a simulation replication use the same generated observations. In the covariance experiment, all four methods use the same actual outer training/validation indices, and POET-TME and IPSN use those partitions for both shape and scale selection. Internal pilot and location estimation use only the corresponding training subsets.
 
-Additional checks cover numerical agreement of the implementation, parallel execution, completed-checkpoint reuse, aggregation, source and sample identities, and rejection of inconsistent records. Detailed counts, settings, and source hashes are recorded in [validation_summary.json](validation_summary.json).
+The scripts check source, configuration, and sample identities before reusing completed checkpoints or aggregating results. Computational records and source hashes are retained in [validation_summary.json](validation_summary.json).
 
 ## Optional smoke check
 
