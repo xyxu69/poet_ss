@@ -39,7 +39,7 @@ For the Scenario III paired summary, observations are paired by replication and 
 
 ## Empirical aggregates
 
-The five CSV files in [`empirical/`](empirical/) contain the manuscript's annual and full-period portfolio-risk results:
+The five table-format CSV files in [`empirical/`](empirical/) contain the manuscript's annual and full-period portfolio-risk results:
 
 | File | Contents |
 | --- | --- |
@@ -49,6 +49,23 @@ The five CSV files in [`empirical/`](empirical/) contain the manuscript's annual
 | `TableS4_portfolio_risk_m2.csv` | Annual and full-period risk with two factors |
 | `TableS5_portfolio_risk_m3.csv` | Annual and full-period risk with three factors |
 
-Values retain their original printed rounding and significance-star strings. Stars reproduce the manuscript's one-sided HAC comparisons with POET-TME in the same factor setting. These aggregates alone do not permit recomputation of the tests. They contain no individual-security records, monthly portfolio weights, or daily portfolio returns. Required licensed inputs and their reconstruction are described in [the data documentation](../data_preparation/README.md).
+The table-format files retain their printed rounding and significance-star strings. Stars report the manuscript's one-sided HAC comparisons with POET-TME in the same factor setting. Required licensed inputs and their reconstruction are described in [the data documentation](../data_preparation/README.md).
+
+### Full-precision empirical summaries
+
+The following files retain the stored numerical precision of the portfolio-risk and test results underlying Tables 5, 6, and S3–S5:
+
+| File | Contents | Rows |
+| --- | --- | ---: |
+| [annualized_risk.csv](empirical/annualized_risk.csv) | Annualized risks, observation counts, and annualization factors. | 560 |
+| [hac_tests.csv](empirical/hac_tests.csv) | Log variance ratios, HAC standard errors, test statistics, one-sided p-values, significance stars, and HAC settings. | 480 |
+
+Both files cover `factor_setting = GR, 1, 2, 3`: the GR factor rule or a fixed number of factors. `period` identifies a year from 2005 to 2023 or the full sample `2005-01-03_2023-12-29`; `pooled = TRUE` denotes the full sample. All results use excess returns. EW is independent of the factor setting and is repeated for completeness.
+
+In `annualized_risk.csv`, `annualized_risk` is expressed as a decimal and equals the sample standard deviation multiplied by `sqrt(annualizer)`. `n_days` is the observation count; `annualizer` is that year's trading-day count for annual rows and 252 for the full sample.
+
+In `hac_tests.csv`, `reference = TME` denotes POET-TME, compared with each of the other six methods under the same factor setting and period. `log_variance_ratio` is log variance of the reference minus log variance of the competitor; `statistic` divides this difference by `standard_error`. The one-sided alternative is lower risk for the reference. Stars use p-value thresholds 0.05, 0.01, and 0.001 for `*`, `**`, and `***`. `hac_kernel`, `hac_lag`, and `bandwidth_rule` record the Bartlett HAC settings.
+
+These are method-and-period summaries. They provide the unrounded results behind the printed tables; recomputing risks and HAC standard errors requires the underlying portfolio-return series.
 
 The [table-to-code map](../TABLE_CODE_MAP.csv) identifies the profile and task for every table. Save new outputs in `outputs/` or another explicitly chosen run directory.

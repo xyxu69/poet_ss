@@ -110,6 +110,14 @@
         "Table S3": "m1",
         "Table S4": "m2",
         "Table S5": "m3"
+      },
+      "full_precision_summaries": {
+        "annualized_risk": "supplement/reference/empirical/annualized_risk.csv",
+        "hac_tests": "supplement/reference/empirical/hac_tests.csv"
+      },
+      "summary_rows": {
+        "annualized_risk": 560,
+        "hac_tests": 480
       }
     }
   }

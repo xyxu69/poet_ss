@@ -12,7 +12,7 @@ The simulation and portfolio results reported in the manuscript were generated u
 | Factor-number selection | All four scenarios and four dimensions, with 1,000 replications per setting. | Table 4. |
 | Portfolio analysis | All 228 months and 4,781 trading days. | Tables 5, 6, and S3–S5. |
 
-Individual simulation errors, factor selections, and the Scenario III paired-error summary are available in the [simulation results](reference/README.md#individual-simulation-results).
+Individual simulation errors, factor selections, and the Scenario III paired-error summary are available in the [simulation results](reference/README.md#individual-simulation-results). Unrounded portfolio risks and HAC test results are available in the [empirical summaries](reference/README.md#full-precision-empirical-summaries).
 
 ## Shared samples and computational checks
 

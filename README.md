@@ -69,7 +69,7 @@ The public repository provides [data preparation code and instructions](suppleme
 
 All methods in a simulation replication use the same generated sample. For covariance estimation, `covariance.R` generates one sample and one pair of randomized five-fold partitions per replication, then fits TME, IPSN, FLW, and SAMPLE using those same observations and actual training/validation indices. TME and IPSN also use these partitions for both shape and scale selection. Each method retains its own validation loss, tuning grid, and training-only nuisance estimation. Table S2 reuses the SS precision fit and tuning from Table 3.
 
-The simulation and portfolio results reported in the manuscript were generated using the experiment implementations provided in this repository. The [results documentation](supplement/reference/README.md) links the manuscript tables, [individual simulation results](supplement/reference/replications/), and the Scenario III paired-error summary. See [experiment details](supplement/VALIDATION.md) for the completed runs and computational checks.
+The simulation and portfolio results reported in the manuscript were generated using the experiment implementations provided in this repository. The [results documentation](supplement/reference/README.md) links the manuscript tables, [individual simulation results](supplement/reference/replications/), the Scenario III paired-error summary, and [full-precision portfolio summaries](supplement/reference/README.md#full-precision-empirical-summaries). See [experiment details](supplement/VALIDATION.md) for the completed runs and computational checks.
 
 ## License and citation
 
