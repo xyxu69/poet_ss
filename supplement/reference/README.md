@@ -1,6 +1,6 @@
 # Manuscript reference tables
 
-These files preserve the aggregate results reported in the manuscript associated with this code release. They provide reference values for comparison with experiment outputs. Estimator fits use the input observations; these reference tables are not fitting inputs.
+These files contain the aggregate simulation and portfolio results reported in the manuscript. The results were generated using the experiment implementations provided in this repository and can be used to check new runs. Estimator fits use the input observations; the aggregate tables are not fitting inputs.
 
 ## Simulation tables
 
@@ -21,7 +21,7 @@ The covariance reference uses identical observations and outer training/validati
 
 ## Empirical aggregates
 
-The five CSV files in [`empirical/`](empirical/) preserve only the manuscript's annual or full-period portfolio-risk tables:
+The five CSV files in [`empirical/`](empirical/) contain the manuscript's annual and full-period portfolio-risk results:
 
 | File | Contents |
 | --- | --- |
