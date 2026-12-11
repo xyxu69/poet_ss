@@ -15,7 +15,7 @@ There are **six R files for running the experiments**. Choose one of the five ta
 | `empirical.R` | Portfolio experiment | 5, 6, S3–S5 |
 | `common.R` | Shared functions and task settings; loaded automatically | — |
 
-The other folders are supporting material: `supplement/` contains installation, data preparation, validation and manuscript reference tables; `previous_version/` contains the original repository code.
+The `supplement/` folder contains installation, data preparation, computational checks, and the manuscript results.
 
 ## Run
 
@@ -63,13 +63,13 @@ Rscript --vanilla empirical.R --run --mode=audit-data --out=outputs/data_audit
 Rscript --vanilla empirical.R --run --mode=portfolio --out=outputs/empirical
 ```
 
-The local complete package contains the reviewed data in `data/empirical/`. The public GitHub release supplies the [data preparation code and instructions](supplement/data_preparation/README.md), including the export-query generator and the original construction rules. It does not add the new licensed WRDS/CRSP/Compustat observations. Obtain the appropriate data access before rebuilding the inputs; the code license does not grant data rights.
+The public repository provides [data preparation code and instructions](supplement/data_preparation/README.md), including the export-query generator and input-construction rules. Obtain the required licensed WRDS/CRSP/Compustat data and follow these instructions before running the empirical experiment. The code license does not grant data rights.
 
 ## Results
 
 All methods in a simulation replication use the same generated sample. For covariance estimation, `covariance.R` generates one sample and one pair of randomized five-fold partitions per replication, then fits TME, IPSN, FLW, and SAMPLE using those same observations and actual training/validation indices. TME and IPSN also use these partitions for both shape and scale selection. Each method retains its own validation loss, tuning grid, and training-only nuisance estimation. Table S2 reuses the SS precision fit and tuning from Table 3.
 
-The simulation and portfolio results reported in the manuscript were generated using the experiment implementations provided in this repository. The [reference tables](supplement/reference/README.md) contain these aggregate results. See [experiment details](supplement/VALIDATION.md) for the completed runs and computational checks.
+The simulation and portfolio results reported in the manuscript were generated using the experiment implementations provided in this repository. The [results documentation](supplement/reference/README.md) links the manuscript tables, [individual simulation results](supplement/reference/replications/), and the Scenario III paired-error summary. See [experiment details](supplement/VALIDATION.md) for the completed runs and computational checks.
 
 ## License and citation
 

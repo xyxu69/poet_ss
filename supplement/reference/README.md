@@ -15,9 +15,27 @@ The six CSV files in [`paper_tables/`](paper_tables/) contain only aggregate sim
 | `TableS1_SS_hybrid.csv` | Supplementary POET-SS hybrid/scatter targets |
 | `TableS2_SS_precision.csv` | Supplementary POET-SS precision targets |
 
-Matrix tables summarize 100 replications per scenario. `mean` and `sd` are the replication mean and sample standard deviation, not the standard error of the mean. In Table 2, `n` is the number of replications contributing to that row, not the simulated sample size. Table 1 additionally retains the printed rounded values and the manuscript's bold markers. Table 4 reports 1,000 replications for each scenario, dimension, and selector; its `n` and `d` are the simulated sample size and dimension. No raw simulation observations or individual replication estimates are included here.
+Matrix tables summarize 100 replications per scenario. `mean` and `sd` are the replication mean and sample standard deviation, not the standard error of the mean. In Table 2, `n` is the number of replications contributing to that row, not the simulated sample size. Table 1 additionally retains the printed rounded values and the manuscript's bold markers. Table 4 reports 1,000 replications for each scenario, dimension, and selector; its `n` and `d` are the simulated sample size and dimension. Individual simulation errors and factor-number selections are provided below. Raw observations and fitted matrices are not included.
 
 The covariance reference uses identical observations and outer training/validation indices for all four methods in every replication. TME and IPSN select shape and radial scale on those same partitions, using angular likelihood and the held-out trace score, respectively. TME retains its four-candidate covariance-Frobenius internal pilot. FLW and SAMPLE retain Gaussian quasi-likelihood validation. A [publication-format LaTeX table](paper_tables/Table2_covariance.tex) reports means and sample standard deviations to two decimal places; bold means are determined before rounding. The precision reference incorporates the fixed positive-definiteness adjustment for FLW. These table-specific procedures are implemented in the unified code.
+
+## Individual simulation results
+
+The CSV files in [`replications/`](replications/) contain the individual simulation results underlying the manuscript tables:
+
+| File | Contents | Rows |
+| --- | --- | ---: |
+| [scatter_replications.csv](replications/scatter_replications.csv) | Table 1 errors: four scenarios, 100 replications, five methods and five criteria. | 10,000 |
+| [covariance_replications.csv](replications/covariance_replications.csv) | Table 2 errors: four scenarios, 100 replications, four methods and three criteria. | 4,800 |
+| [precision_replications.csv](replications/precision_replications.csv) | Individual errors underlying Tables 3, S1 and S2. | 18,800 |
+| [factor_selections.csv](replications/factor_selections.csv) | Table 4 ER/GR selections: four scenarios, four dimensions and 1,000 replications per setting. | 32,000 |
+| [covariance_scenarioIII_paired_summary.csv](replications/covariance_scenarioIII_paired_summary.csv) | Scenario III paired mean differences and Monte Carlo standard errors for maximum and spectral covariance errors. | 2 |
+
+The scenario labels `normal`, `t4`, `t2.2`, and `mixture` correspond to Scenarios I–IV. Matrix-error files use `task, scenario, method, replication, n, d, m, target, metric, value`. The `TME` and `SS` method labels denote POET-TME and POET-SS. In the precision file, `precision`, `hybrid_scatter`, and `hybrid_precision` correspond to Tables 3, S1, and S2. The supplementary precision rows reuse the same SS fit as the main table and evaluate its supplementary target.
+
+For each matrix-error group, `mean` and `sd` are the mean and sample standard deviation over its 100 replications. In the factor file, `estimated_m` is the selected number and `correct` is one when it equals `true_m`; Table 4 frequencies count each selected number over 1,000 replications.
+
+For the Scenario III paired summary, observations are paired by replication and differences are POET-TME minus IPSN. `mean_difference` is their mean, `sd_difference` their sample standard deviation, and `mc_standard_error = sd_difference / sqrt(n)`, with `n = 100` paired replications. A positive mean difference indicates a larger mean error for POET-TME.
 
 ## Empirical aggregates
 

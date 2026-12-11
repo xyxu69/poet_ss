@@ -12,11 +12,13 @@ The simulation and portfolio results reported in the manuscript were generated u
 | Factor-number selection | All four scenarios and four dimensions, with 1,000 replications per setting. | Table 4. |
 | Portfolio analysis | All 228 months and 4,781 trading days. | Tables 5, 6, and S3–S5. |
 
+Individual simulation errors, factor selections, and the Scenario III paired-error summary are available in the [simulation results](reference/README.md#individual-simulation-results).
+
 ## Shared samples and computational checks
 
 All methods within a simulation replication use the same generated observations. In the covariance experiment, all four methods use the same actual outer training/validation indices, and POET-TME and IPSN use those partitions for both shape and scale selection. Internal pilot and location estimation use only the corresponding training subsets.
 
-The scripts check source, configuration, and sample identities before reusing completed checkpoints or aggregating results. Computational records and source hashes are retained in [validation_summary.json](validation_summary.json).
+The scripts check source, configuration, and sample identities before reusing completed checkpoints or aggregating results. Current source fingerprints, experiment settings, and result paths are listed in [validation_summary.json](validation_summary.json).
 
 ## Optional smoke check
 
